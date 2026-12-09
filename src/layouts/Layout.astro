@@ -1,18 +1,26 @@
 ---
 import '../styles/global.css';
+import '../styles/fonts.css';
+import spaceGroteskLatin from '../assets/fonts/SpaceGrotesk-latin.woff2?url';
+import montserratLatin from '../assets/fonts/Montserrat-latin.woff2?url';
 import Particles from '../components/Particles.astro';
 import SiteNavigation from '../components/SiteNavigation.astro';
+import { createSeoGraph } from '../lib/seo';
+import { projects } from '../lib/projects';
+import portrait from '../assets/david-monochrome-1024.webp';
 interface Props {
   title: string;
   description?: string;
   type?: 'website' | 'article';
   publishedTime?: string;
+  articles?: { id: string; title: string; date: string }[];
 }
 const {
   title,
-  description = 'Portfolio personal de David López. Desarrollo de software, automatización de procesos e inteligencia artificial. Proyectos, tecnología y aprendizaje continuo.',
+  description = 'Portfolio de David López Velasco. Desarrollo de software, Python, automatización de procesos e inteligencia artificial. Descubre mis proyectos y artículos.',
   type = 'website',
   publishedTime,
+  articles,
 } = Astro.props;
 const isBlog = Astro.url.pathname.startsWith('/blog');
 const path = Astro.url.pathname;
@@ -23,19 +31,16 @@ const canonicalPath = path === '/' ? '/' : `${path.replace(/\/+$/, '')}/`;
 const canonicalUrl = new URL(canonicalPath, site);
 const pageTitle = isHome ? title : `${title} | David López`;
 const socialImage = new URL('/images/og-daovez.jpg', site).href;
-const socialImageAlt = 'David López | Software Developer — DAOVEZ. Software, automatización e inteligencia artificial.';
-const structuredData = {
-  '@context': 'https://schema.org',
-  '@type': type === 'article' ? 'BlogPosting' : isAbout ? 'AboutPage' : isBlog ? 'CollectionPage' : 'WebPage',
-  '@id': `${canonicalUrl.href}#webpage`,
-  url: canonicalUrl.href,
-  name: pageTitle,
-  description,
-  inLanguage: 'es-ES',
-  isPartOf: { '@type': 'WebSite', name: 'DAOVEZ', url: site.href },
-  author: { '@type': 'Person', name: 'David López Velasco', url: site.href },
-  ...(type === 'article' ? { headline: title, image: socialImage, datePublished: publishedTime } : {}),
-};
+const socialImageAlt = 'David López — DAOVEZ. Software, automatización e inteligencia artificial.';
+const structuredData = createSeoGraph({
+  site, path: canonicalPath, title: isHome ? pageTitle : title, description,
+  image: socialImage, portrait: new URL(portrait.src, site).href,
+  publishedTime, articles, projects: isHome ? projects : [],
+});
+const robots = import.meta.env.DEV || process.env.VERCEL_ENV === 'preview'
+  ? 'noindex, nofollow' : 'index, follow, max-image-preview:large';
+const googleVerification = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION?.trim();
+const bingVerification = import.meta.env.PUBLIC_BING_SITE_VERIFICATION?.trim();
 ---
 <!doctype html>
 <html lang="es-ES" class:list={{ 'paper-theme': isBlog }}>
@@ -45,7 +50,9 @@ const structuredData = {
 <meta name="author" content="David López Velasco" />
 <meta name="application-name" content="DAOVEZ" />
 <meta name="apple-mobile-web-app-title" content="DAOVEZ" />
-<meta name="robots" content="index, follow, max-image-preview:large" />
+<meta name="robots" content={robots} />
+{googleVerification && <meta name="google-site-verification" content={googleVerification} />}
+{bingVerification && <meta name="msvalidate.01" content={bingVerification} />}
 <title>{pageTitle}</title>
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
@@ -73,9 +80,8 @@ const structuredData = {
 <meta name="twitter:image" content={socialImage} />
 <meta name="twitter:image:alt" content={socialImageAlt} />
 <script type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')} />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" />
+<link rel="preload" href={spaceGroteskLatin} as="font" type="font/woff2" crossorigin="anonymous" />
+{isHome && <link rel="preload" href={montserratLatin} as="font" type="font/woff2" crossorigin="anonymous" />}
 </head>
 <body>
 {(isHome || isAbout || isBlog) && <Particles />}

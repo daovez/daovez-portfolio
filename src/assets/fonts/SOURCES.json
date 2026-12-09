@@ -1,0 +1,30 @@
+{
+  "retrieved": "2026-12-09",
+  "cssUrl": "https://fonts.googleapis.com/css2?family=Montserrat:wght@800&family=Space+Grotesk:wght@300;400;500;600;700&display=swap",
+  "files": [
+    {
+      "filename": "Montserrat-latin-ext.woff2",
+      "url": "https://fonts.gstatic.com/s/montserrat/v31/JTUHjIg1_i6t8kCHKm4532VJOt5-QNFgpCvr73w3aXpsog.woff2",
+      "bytes": 33624,
+      "sha256": "59f6ebeb71a14c64edc538eba78a010c1c9ef680a66a559ec3cf4b0d12db1a8b"
+    },
+    {
+      "filename": "Montserrat-latin.woff2",
+      "url": "https://fonts.gstatic.com/s/montserrat/v31/JTUHjIg1_i6t8kCHKm4532VJOt5-QNFgpCvr73w5aXo.woff2",
+      "bytes": 19012,
+      "sha256": "ba826fb84c2e961578adf3a08b5778b87905d4443445d1d56d84f9f157d5ea4b"
+    },
+    {
+      "filename": "SpaceGrotesk-latin-ext.woff2",
+      "url": "https://fonts.gstatic.com/s/spacegrotesk/v22/V8mDoQDjQSkFtoMM3T6r8E7mPb94C-s0.woff2",
+      "bytes": 18940,
+      "sha256": "952dddb45d2f96f71cbf3b7f510b24379afc3c89ea02fcf89d377b45d62c0166"
+    },
+    {
+      "filename": "SpaceGrotesk-latin.woff2",
+      "url": "https://fonts.gstatic.com/s/spacegrotesk/v22/V8mDoQDjQSkFtoMM3T6r8E7mPbF4Cw.woff2",
+      "bytes": 22288,
+      "sha256": "0640890476fc1198ab4de571fb658de443c4d85b66466ec09534a8737ab1ce9d"
+    }
+  ]
+}

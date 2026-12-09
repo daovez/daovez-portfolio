@@ -1,7 +1,11 @@
 ---
 import Social from './Social.astro';
-import studioLogo from '../assets/daovez-studio.png';
-import portrait from '../assets/david-monochrome.png';
+import studioLogo from '../assets/daovez-studio-330.webp';
+import portrait from '../assets/david-monochrome-640.webp';
+import portraitSmall from '../assets/david-monochrome-320.webp';
+import portraitMedium from '../assets/david-monochrome-480.webp';
+import portraitRetina from '../assets/david-monochrome-800.webp';
+import portraitLarge from '../assets/david-monochrome-1024.webp';
 import familyPhoto from '../assets/david-santi.jpg';
 import { Image } from 'astro:assets';
 import { projects } from '../lib/projects';
@@ -17,7 +21,7 @@ const featured = [
 ];
 ---
 <section class:list={['home', { 'about-content-view': isAbout }]} aria-label={isAbout ? 'Sobre mí' : 'Presentación'}>
-{!isAbout && <div class="hero-portrait"><img class="portrait-image" src={portrait.src} width={portrait.width} height={portrait.height} alt="Retrato de David López con gafas" fetchpriority="high" decoding="async" /></div>}
+{!isAbout && <div class="hero-portrait"><img class="portrait-image" src={portrait.src} srcset={`${portraitSmall.src} 320w, ${portraitMedium.src} 480w, ${portrait.src} 640w, ${portraitRetina.src} 800w, ${portraitLarge.src} 1024w`} sizes="(max-width: 650px) calc(65vw - 35px), (max-width: 1023px) 32vw, (max-width: 1439px) 22vw, (max-width: 1639px) 21vw, 332px" width={portrait.width} height={portrait.height} alt="Retrato de David López con gafas" fetchpriority="high" decoding="async" /></div>}
 <div class="hero-copy">
 {isAbout ? <>
 <h1>Sobre mí</h1>
@@ -76,17 +80,17 @@ const featured = [
 .home:not(.about-content-view) .latest-work::before { display:none; }
 .hero-social { position:absolute; left:47%; top:51%; transform:translate(-50%,-50%); z-index:20; }
 .hero-social :global(.social) { flex-direction:column; gap:16px; }
-.hero-social :global(.social svg) { width:18px; height:18px; }
+.hero-social :global(.social svg) { width:20px; height:20px; }
 .hero-social :global(.social a) { transition:color .2s,filter .2s; }
 .hero-social :global(.social a:hover),.hero-social :global(.social a:focus-visible) { color:#0055ff; filter:drop-shadow(0 0 4px rgb(0 85 255 / 45%)); }
 .latest-copy { margin:0 0 24px; padding:0; border:0; }
-.works-title { margin:0 0 22px; color:var(--text); font-size:18px; font-weight:400; }
+.works-title { margin:0 0 clamp(16px,1.4vw,22px); color:var(--text); font-size:clamp(19px,1.35vw,22px); font-weight:400; }
 .featured-projects { list-style:none; padding:0; margin:0; }
 .featured-projects li { border-bottom:1px solid var(--line); transition:border-color .2s,transform .2s; }
 .featured-projects li:hover { border-color:rgb(255 255 255 / 22%); transform:translateX(3px); }
 .featured-project { display:flex; gap:12px; padding:14px 0 16px; }
 .project-number { color:var(--accent); font-size:11px; padding-top:3px; }
-.featured-projects strong { display:block; font-size:14px; font-weight:400; line-height:1.4; }
+.featured-projects strong { display:block; font-size:clamp(15px,1.1vw,17px); font-weight:400; line-height:1.4; }
 .featured-projects small { display:block; max-width:19ch; color:var(--muted); font-size:11px; line-height:1.5; margin-top:6px; }
 .about-content-view .about-bio { margin-top:16px; }
 .about-content-view .about-bio { min-width:0; padding-bottom:24px; }
@@ -153,7 +157,7 @@ const featured = [
 .latest-work { border-left:0; border-top:1px solid var(--line); padding:24px 0 0; }
 .works-title { margin-bottom:12px; }
 .featured-projects { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; }
-.featured-projects strong { font-size:16px; }
+.featured-projects strong { font-size:17px; }
 .featured-projects small { font-size:13px; }
 .about-content-view { grid-template-areas:"copy" "works"; }
 .about-content-view .hero-copy h1 { max-width:24ch; }
@@ -188,14 +192,15 @@ const featured = [
   -webkit-mask-image:none;
   overflow:hidden;
 }
-.portrait-image { display:block; width:100%; height:auto; aspect-ratio:1; object-fit:cover; object-position:center 25%; transform:scale(.83); border-radius:14px; }
+.portrait-image { display:block; width:100%; height:auto; aspect-ratio:1; object-fit:cover; object-position:center 25%; transform:scale(.89); border-radius:14px; }
 /* Balanced home layout with content-driven height at every breakpoint. */
 .home:not(.about-content-view) {
   --hero-padding:clamp(24px,3vw,48px);
   display:grid;
-  grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,.8fr);
+  grid-template-columns:minmax(0,1.18fr) minmax(0,1.05fr) minmax(0,.92fr);
   grid-template-areas:"copy portrait works" "social portrait works";
-  grid-template-rows:1fr auto;
+  grid-template-rows:auto auto;
+  align-content:center;
   align-items:center;
   gap:24px clamp(24px,3vw,48px);
   height:auto;
@@ -229,16 +234,16 @@ const featured = [
 }
 .home:not(.about-content-view) .hero-social { grid-area:social; position:static; transform:none; align-self:end; }
 .home:not(.about-content-view) .hero-social :global(.social) { flex-direction:row; justify-content:flex-start; gap:16px; }
-.home:not(.about-content-view) .latest-work { grid-area:works; position:static; align-self:stretch; padding:8px 0 0 clamp(20px,2vw,32px); }
+.home:not(.about-content-view) .latest-work { grid-area:works; position:static; align-self:stretch; justify-content:center; padding:0 0 0 clamp(20px,2vw,32px); }
 .home:not(.about-content-view) .latest-copy { margin:0; }
-.home:not(.about-content-view) .featured-projects small { max-width:none; font-size:13px; }
-.home:not(.about-content-view) .featured-project { padding:18px 0; }
+.home:not(.about-content-view) .featured-projects small { max-width:none; font-size:clamp(14px,.82vw,15px); }
+.home:not(.about-content-view) .featured-project { padding:clamp(16px,1.4vw,22px) 0; }
 @media(max-width:1023px) {
   .home:not(.about-content-view) { grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); grid-template-areas:"copy portrait" "social portrait" "works works"; }
   .home:not(.about-content-view) .hero-portrait { align-self:center; margin:0; }
   .home:not(.about-content-view) .latest-work { border-left:0; border-top:1px solid var(--line); padding:28px 0 0; margin-top:8px; }
   .home:not(.about-content-view) .featured-projects { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; }
-  .home:not(.about-content-view) .featured-projects small { font-size:14px; }
+  .home:not(.about-content-view) .featured-projects small { font-size:15px; }
 }
 @media(max-width:650px) {
   .home:not(.about-content-view) { grid-template-columns:minmax(0,1fr); grid-template-areas:"copy" "social" "portrait" "works"; grid-template-rows:auto auto 1fr auto; gap:24px; }
@@ -246,7 +251,7 @@ const featured = [
   .home:not(.about-content-view) .hero-copy p { max-width:none; margin-top:18px; }
   .home:not(.about-content-view) .hero-actions { margin-top:24px; }
   .home:not(.about-content-view) .hero-social :global(.social) { justify-content:center; gap:24px; }
-  .home:not(.about-content-view) .hero-portrait { width:85%; max-width:320px; }
+  .home:not(.about-content-view) .hero-portrait { width:90%; max-width:340px; }
   .home:not(.about-content-view) .featured-projects { grid-template-columns:minmax(0,1fr); gap:0; }
 }
 @media(min-width:1024px) {

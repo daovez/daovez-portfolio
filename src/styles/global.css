@@ -247,7 +247,7 @@ a:hover { color: var(--accent); }
 .about-shell > main {
   background:
     linear-gradient(rgb(21 23 25 / 48%), rgb(21 23 25 / 48%)),
-    url('/images/about-workspace-complete.png') center / cover no-repeat;
+    url('/images/about-workspace-complete.webp') center / cover no-repeat;
   background-color:#000000;
 }
 .home-shell > main {
