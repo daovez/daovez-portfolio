@@ -250,11 +250,14 @@ a:hover { color: var(--accent); }
 }
 .home-shell > main {
   --bg: #101011;
-  background: linear-gradient(135deg, #18181a 0%, #101011 55%, #0d0d0e 100%);
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   border-color: #29292D;
   z-index: 1;
 }
 .home-shell > main::before {
+  display: none;
   content: '';
   position: absolute;
   inset: 0;

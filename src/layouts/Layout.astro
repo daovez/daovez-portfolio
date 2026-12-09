@@ -15,7 +15,11 @@ const canonicalUrl = Astro.site ? new URL(path, Astro.site) : undefined;
 <head>
 <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="description" content={description} /><meta name="theme-color" content="#151719" />
-<title>{title} · DAOVEZ</title><link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<title>{title} · DAOVEZ</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
+<link rel="shortcut icon" href="/favicon.ico" />
 {canonicalUrl && <link rel="canonical" href={canonicalUrl.href} />}
 <meta property="og:title" content={`${title} · DAOVEZ`} />
 <meta property="og:description" content={description} />
@@ -31,6 +35,6 @@ const canonicalUrl = Astro.site ? new URL(path, Astro.site) : undefined;
 <div class:list={['site', { 'portfolio-shell': !isBlog, 'about-shell': /^\/about\/?$/.test(path), 'home-shell': isHome }]}>
 {!isBlog && !isHome && !/^\/about\/?$/.test(path) && <div class="varnish" aria-hidden="true">DAOVEZ</div>}
 {!isBlog && <SiteNavigation path={path} />}
-<main id="contenido">{!isBlog && !isHome && !isAbout && <Particles />}<slot /></main>
+<main id="contenido" tabindex="-1">{!isBlog && !isHome && !isAbout && <Particles />}<slot /></main>
 </div>
 </body></html>
