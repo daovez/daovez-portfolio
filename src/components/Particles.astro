@@ -22,14 +22,16 @@ if (hero && canvas && ctx) {
       const hover = !motion.matches && cursor
         ? Math.max(0, 1 - Math.hypot(p.x - cursor.x, p.y - cursor.y) / radius)
         : 0;
-      ctx!.fillStyle = `rgba(210,225,238,${Math.min(1, p.alpha + hover * .75)})`;
+      ctx!.fillStyle = hover > 0
+        ? `rgba(0,85,255,${Math.min(1, p.alpha + hover * .75)})`
+        : `rgba(210,225,238,${p.alpha})`;
       ctx!.beginPath(); ctx!.arc(p.x, p.y, p.size + hover * 1.4, 0, Math.PI * 2); ctx!.fill();
       if (!motion.matches && cursor && Math.hypot(p.x - cursor.x, p.y - cursor.y) < radius) nearby.push(p);
     }
     function line(a: {x:number;y:number}, b: {x:number;y:number}, proximity = 1) {
       const distance = Math.hypot(a.x-b.x,a.y-b.y);
       if (distance >= radius) return;
-      ctx!.strokeStyle = `rgba(175,201,223,${.25*(1-distance/radius)*proximity})`;
+      ctx!.strokeStyle = `rgba(0,85,255,${.55*(1-distance/radius)*proximity})`;
       ctx!.lineWidth = .5; ctx!.beginPath(); ctx!.moveTo(a.x,a.y); ctx!.lineTo(b.x,b.y); ctx!.stroke();
     }
     if (cursor) for (let i=0;i<nearby.length;i++) {
