@@ -309,7 +309,7 @@ body:has(.about-shell) > .site-particles { z-index:0; }
   text-shadow:0 0 6px rgb(0 85 255 / 40%);
 }
 .portfolio-shell:is(.home-shell,.about-shell) {
-  --hero-min-height:min(clamp(480px,34vw,620px),max(420px,calc(100svh - 144px)));
+  --hero-min-height:min(clamp(590px,34vw,620px),max(558px,calc(100svh - 144px)));
   height:auto;
   min-height:0;
   max-width:1480px;
@@ -327,4 +327,14 @@ html body:has(.home-shell),html body:has(.about-shell) { display:block; align-co
 }
 @media(max-width:767px) {
 .portfolio-shell:is(.home-shell,.about-shell) .site-header nav { gap:clamp(24px,7vw,32px); flex-wrap:wrap; }
+}
+/* Both routes reserve the same card size for each responsive layout. */
+@media(max-width:1023px) {
+  .portfolio-shell:is(.home-shell,.about-shell) { --hero-min-height:760px; }
+}
+@media(max-width:767px) {
+  .portfolio-shell:is(.home-shell,.about-shell) { --hero-min-height:1020px; }
+}
+@media(max-width:650px) {
+  .portfolio-shell:is(.home-shell,.about-shell) { --hero-min-height:max(1100px,calc(2580px - 364vw)); }
 }

@@ -5,7 +5,7 @@ const notes = await getNotes();
 const [latest, ...previous] = notes;
 const categories = [...new Set(notes.map(note => note.data.category))];
 ---
-<Layout title="Blog" description="Notas sobre desarrollo web, automatización e IA">
+<Layout title="Blog" description="Blog de David López sobre desarrollo de software, automatización de procesos e inteligencia artificial. Tecnología, proyectos y aprendizaje continuo.">
   <div class="blog">
     <header class="blog-heading">
       <a class="back" href="/">← Volver</a>

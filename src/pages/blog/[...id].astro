@@ -8,7 +8,7 @@ export async function getStaticPaths() {
 const { note } = Astro.props;
 const { Content } = await render(note);
 ---
-<Layout title={note.data.title} description={note.data.description}>
+<Layout title={note.data.title} description={note.data.description} type="article" publishedTime={note.data.date.toISOString()}>
   <article class="note">
     <a class="back" href="/blog/">Volver al blog</a>
     <h1>{note.data.title}</h1>
