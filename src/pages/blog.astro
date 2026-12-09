@@ -30,6 +30,7 @@ const notes = await getNotes();
   .entry + .entry { margin-top:32px; }
   .note-meta { display:flex; flex-wrap:wrap; gap:6px 16px; color:var(--muted); font-size:12px; line-height:1.5; }
   .entry h2 { max-width:700px; margin:14px 0 12px; font-size:clamp(26px,3.2vw,42px); letter-spacing:-.04em; line-height:1.15; }
+  .entry h2 a, .entry h2 a:hover, .entry h2 a:focus-visible { color:#0055ff; }
   .entry h2 a:hover { text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:5px; }
   .entry > p { max-width:640px; margin:0; color:var(--muted); font-size:16px; line-height:1.6; }
   .read { display:inline-flex; align-items:center; gap:8px; min-height:44px; margin-top:12px; font-size:14px; }

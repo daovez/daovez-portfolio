@@ -1,8 +1,8 @@
 ---
 import '../styles/global.css';
 import '../styles/fonts.css';
-import spaceGroteskLatin from '../assets/fonts/SpaceGrotesk-latin.woff2?url';
-import montserratLatin from '../assets/fonts/Montserrat-latin.woff2?url';
+import ubuntuRegular from '../assets/fonts/Ubuntu-Regular.ttf?url';
+import ubuntuBold from '../assets/fonts/Ubuntu-Bold.ttf?url';
 import Particles from '../components/Particles.astro';
 import SiteNavigation from '../components/SiteNavigation.astro';
 import { createSeoGraph } from '../lib/seo';
@@ -80,15 +80,14 @@ const bingVerification = import.meta.env.PUBLIC_BING_SITE_VERIFICATION?.trim();
 <meta name="twitter:image" content={socialImage} />
 <meta name="twitter:image:alt" content={socialImageAlt} />
 <script type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')} />
-<link rel="preload" href={spaceGroteskLatin} as="font" type="font/woff2" crossorigin="anonymous" />
-{isHome && <link rel="preload" href={montserratLatin} as="font" type="font/woff2" crossorigin="anonymous" />}
+<link rel="preload" href={ubuntuRegular} as="font" type="font/ttf" crossorigin="anonymous" />
+<link rel="preload" href={ubuntuBold} as="font" type="font/ttf" crossorigin="anonymous" />
 </head>
 <body>
 {(isHome || isAbout || isBlog) && <Particles />}
 <a class="skip-link" href="#contenido">Saltar al contenido</a>
+<SiteNavigation path={path} />
 <div class:list={['site', { 'portfolio-shell': !isBlog, 'about-shell': /^\/about\/?$/.test(path), 'home-shell': isHome }]}>
-{!isBlog && !isHome && !/^\/about\/?$/.test(path) && <div class="varnish" aria-hidden="true">DAOVEZ</div>}
-{!isBlog && <SiteNavigation path={path} />}
-<main id="contenido" tabindex="-1">{!isBlog && !isHome && !isAbout && <Particles />}<slot /></main>
+<main id="contenido" tabindex="-1"><slot /></main>
 </div>
 </body></html>

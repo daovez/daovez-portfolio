@@ -5,7 +5,7 @@ const canvas = document.querySelector<HTMLCanvasElement>('[data-site-particles]'
 const ctx = canvas?.getContext('2d');
 if (hero && canvas && ctx) {
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  type Point = { x: number; y: number; vx: number; vy: number; size: number; alpha: number };
+  type Point = { x: number; y: number; vx: number; vy: number; size: number; alpha: number; blue: boolean };
   let points: Point[] = [], width = 0, height = 0, frame = 0, last = 0;
   let cursor: { x: number; y: number } | null = null;
   const radius = 150;
@@ -24,7 +24,7 @@ if (hero && canvas && ctx) {
         : 0;
       ctx!.fillStyle = hover > 0
         ? `rgba(0,85,255,${Math.min(1, p.alpha + hover * .75)})`
-        : `rgba(210,225,238,${p.alpha})`;
+        : p.blue ? `rgba(0,85,255,${p.alpha})` : `rgba(210,225,238,${p.alpha})`;
       ctx!.beginPath(); ctx!.arc(p.x, p.y, p.size + hover * 1.4, 0, Math.PI * 2); ctx!.fill();
       if (!motion.matches && cursor && Math.hypot(p.x - cursor.x, p.y - cursor.y) < radius) nearby.push(p);
     }
@@ -47,17 +47,33 @@ if (hero && canvas && ctx) {
     canvas.width = Math.round(width*dpr); canvas.height = Math.round(height*dpr);
     ctx.setTransform(dpr,0,0,dpr,0,0);
     const count = width < 760 ? 70 : 180;
-    points = Array.from({length: count}, () => ({x:Math.random()*width,y:Math.random()*height,vx:(Math.random()-.5)*.16,vy:(Math.random()-.5)*.16,size:.5+Math.random()*.5,alpha:.2+Math.random()*.2}));
+    points = Array.from({length: count}, () => ({x:Math.random()*width,y:Math.random()*height,vx:(Math.random()-.5)*.55,vy:(Math.random()-.5)*.55,size:.4+Math.pow(Math.random(),2)*2.2,alpha:.2+Math.random()*.2,blue:Math.random()<.25}));
     restart();
   };
   const observer = new ResizeObserver(resize);
   window.addEventListener('resize', resize);
-  const move = (event: PointerEvent) => { if (event.pointerType !== 'mouse') return; cursor={x:event.clientX,y:event.clientY}; };
-  const leave = () => { cursor=null; };
-  hero.addEventListener('pointermove',move); hero.addEventListener('pointerleave',leave);
-  const visibility = () => { cursor=null; restart(); };
+  let activePointer: number | null = null;
+  const down = (event: PointerEvent) => {
+    if (!event.isPrimary) return;
+    if (event.pointerType !== 'mouse') activePointer=event.pointerId;
+    cursor={x:event.clientX,y:event.clientY};
+  };
+  const move = (event: PointerEvent) => {
+    if (event.pointerType !== 'mouse' && event.pointerId !== activePointer) return;
+    cursor={x:event.clientX,y:event.clientY};
+  };
+  const leave = () => { cursor=null; activePointer=null; };
+  const up = (event: PointerEvent) => {
+    if (event.pointerId === activePointer) leave();
+  };
+  hero.addEventListener('pointerdown',down,{passive:true});
+  hero.addEventListener('pointermove',move,{passive:true});
+  hero.addEventListener('pointerleave',leave);
+  window.addEventListener('pointerup',up);
+  window.addEventListener('pointercancel',up);
+  const visibility = () => { leave(); restart(); };
   document.addEventListener('visibilitychange',visibility); motion.addEventListener('change',restart); observer.observe(hero);
-  document.addEventListener('astro:before-swap',()=>{ cancelAnimationFrame(frame); observer.disconnect(); window.removeEventListener('resize',resize); hero.removeEventListener('pointermove',move); hero.removeEventListener('pointerleave',leave); document.removeEventListener('visibilitychange',visibility); motion.removeEventListener('change',restart); },{once:true});
+  document.addEventListener('astro:before-swap',()=>{ cancelAnimationFrame(frame); observer.disconnect(); window.removeEventListener('resize',resize); hero.removeEventListener('pointerdown',down); hero.removeEventListener('pointermove',move); window.removeEventListener('pointerup',up); window.removeEventListener('pointercancel',up); hero.removeEventListener('pointerleave',leave); document.removeEventListener('visibilitychange',visibility); motion.removeEventListener('change',restart); },{once:true});
 }
 </script>
 <style>
