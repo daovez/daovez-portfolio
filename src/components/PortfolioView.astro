@@ -96,6 +96,9 @@ const featured = [
   .home { column-gap:32px; }
   .hero-copy h1 { font-size:clamp(40px,5.5vw,56px); }
   .hero-actions { gap:10px; }
+  .home.about-content-view { grid-template-columns:minmax(0,1fr); grid-template-areas:"copy" "portrait"; gap:32px; }
+  .home .hero-portrait { position:static; contain:none; align-self:center; justify-self:center; max-width:360px; overflow:visible; }
+  .portrait-image { position:static; width:100%; height:auto; }
 }
 @media(max-width:767px) {
   .home { grid-template-columns:minmax(0,1fr); grid-template-areas:"copy" "social" "works"; gap:28px; padding:32px 0; }
@@ -107,7 +110,8 @@ const featured = [
   .portrait-image { position:static; width:100%; height:auto; }
 }
 @media(max-width:650px) {
-  .hero-actions a { flex-basis:140px; }
+  .hero-actions { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px; gap:8px; }
+  .hero-actions a { width:100%; max-width:none; padding-inline:8px; }
   .about-content-view .hero-copy h1 { font-size:clamp(36px,9vw,52px); }
 }
 @media(prefers-reduced-motion:reduce) {
