@@ -19,7 +19,12 @@ const notes = defineCollection({
     date: z.coerce.date(),
     description: z.string().min(1),
     category: z.string().min(1).default('Desarrollo Web'),
+    tags: z.array(z.string().min(1)).default([]),
     readTime: z.string().min(1).default('5 min'),
+    author: z.string().min(1).default('David López'),
+    cover: z.string().startsWith('/'),
+    coverAlt: z.string().min(1),
+    featured: z.boolean().default(false),
     draft: z.boolean().default(false),
   }),
 });

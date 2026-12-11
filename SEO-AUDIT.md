@@ -2,6 +2,8 @@
 
 Fecha: 9 de diciembre de 2026. Proyecto: Astro 5, generación estática, Vercel. Autor y responsable editorial: David López Velasco. Marca personal: DAOVEZ. Idioma: es-ES. Mercado objetivo facilitado: España, Andalucía y Málaga.
 
+**Actualización local posterior:** el contenido de Sobre mí se integró en Inicio, `/about/` ahora redirige al Home y la tipografía/maquetación de Inicio se alineó con `/studio` de DAOVEZ Studio. Los resultados y mediciones siguientes son la fotografía histórica de la fecha indicada; no describen el rediseño local aún sin publicar.
+
 ## 1. Alcance, límites y estado
 
 Se revisaron el repositorio, las siete páginas generadas, la respuesta HTTP pública y una muestra de resultados de búsqueda. Se implementaron mejoras locales de metadatos, identidad semántica, entrega de imágenes, rastreo y configuración de alojamiento. No se hicieron commits, pushes, despliegues, cambios de DNS ni cambios en otros proyectos. La configuración de Vercel está preparada, pero no está activa en producción hasta una publicación autorizada.
@@ -56,11 +58,11 @@ No se añaden `meta keywords`, repeticiones artificiales, páginas vacías por l
 `src/lib/seo.ts` centraliza un único grafo JSON-LD por página:
 
 - `Person`: nombre completo, alias David López/DAOVEZ, URL personal, retrato y los tres perfiles suministrados en este encargo.
-- `ProfilePage`: Inicio y Sobre mí describen a la misma persona mediante `mainEntity`.
+- `ProfilePage`: Inicio describe a la persona mediante `mainEntity`; `/about/` redirige a Inicio y no es una página de perfil separada.
 - `WebSite`: DAOVEZ, publicado por esa persona, sin confundirlo con daovezstudio.com.
 - `Blog`: identidad del blog; el índice referencia las cuatro entradas realmente publicadas.
 - `BlogPosting`: autor, headline, descripción, fecha publicada, página principal y pertenencia al blog. No se inventa `dateModified`.
-- `BreadcrumbList`: refleja Inicio → Sobre mí, Inicio → Blog e Inicio → Blog → artículo. No se agrega una sección visual de breadcrumbs.
+- `BreadcrumbList`: refleja Inicio → Blog e Inicio → Blog → artículo. No se agrega una sección visual de breadcrumbs.
 - `CreativeWork`: únicamente los dos proyectos descritos por `src/lib/projects.ts`. No se inventan clientes, estrellas, resultados ni URLs de proyectos que no existen.
 
 Los `sameAs` son exactamente `https://github.com/daovez`, `https://www.linkedin.com/in/daovez/` y `https://www.youtube.com/@daovez`. Su asociación se basa en la identidad declarada por el propietario en este encargo; no se atribuyen empleos o credenciales obtenidos de otros perfiles homónimos. No se usa la empresa como `sameAs` de la persona.
@@ -87,6 +89,8 @@ Respuestas observadas el 9/12/2026, antes de publicar estos cambios:
 | `https://daovez.dev/__seo-audit-not-found__/` | 404 | No se observó soft-404 en esta muestra. |
 
 El servidor observado es Vercel. HTML con `Cache-Control: public, max-age=0, must-revalidate`; HTTPS con HSTS. No se recomienda cachear el HTML como inmutable. La auditoría no altera DNS ni certificados y no prueba todos los posibles caminos de red o geografías.
+
+La ruta `/about/` se conserva como redirección permanente a Inicio en la configuración local; el estado HTTP público de ese cambio queda pendiente de una publicación autorizada.
 
 `vercel.json` prepara:
 
@@ -213,16 +217,16 @@ Archivos de implementación:
 
 - `src/lib/seo.ts`: grafo de identidad centralizado.
 - `src/layouts/Layout.astro`: uso del grafo, descripción, verificación opcional y robots por entorno.
-- `src/styles/fonts.css` y `src/assets/fonts/`: archivos originales de fuentes, definiciones, licencias y procedencia; precarga local de las familias existentes.
-- `src/pages/index.astro`, `src/pages/about.astro`, `src/pages/blog.astro`: metadatos; H2 del índice visualmente idéntico.
-- `src/components/PortfolioView.astro`: solo rutas de imágenes y selección responsive de recursos; sin tocar estilos, texto o tratamiento de la foto.
-- `src/styles/global.css`: solo extensión PNG → WebP del fondo, conservando el resto de la declaración.
-- `src/assets/david-monochrome-{320,480,640,800,1024}.webp`, `src/assets/daovez-studio-330.webp`, `public/images/about-workspace-complete.webp`: derivados optimizados; originales intactos.
+- `src/styles/fonts.css`, `src/assets/fonts/` y `@fontsource-variable/inter`: Ubuntu local e Inter Variable para compartir las familias tipográficas de `/studio`.
+- `src/pages/index.astro`, `src/pages/about.astro`, `src/pages/blog.astro`: Home, redirección de `/about/` y rutas del blog.
+- `src/components/PortfolioView.astro`: composición responsive, fotografía original, presentación, desplegable accesible, proyectos y footer.
+- `src/styles/global.css`: tokens visuales del Home; la paleta y columna de lectura del blog se mantienen.
+- `src/assets/david-monochrome-{320,480,640,800,1024}.webp`, `src/assets/daovez-studio-current.png`, `public/images/about-workspace-complete.webp`: recursos existentes y logotipo corporativo actual de Studio.
 - `vercel.json`: redirección/caché/cabecera de previews, pendientes de publicación autorizada.
-- `scripts/check-seo.mjs` y `package.json`: comprobación repetible, sin nuevas dependencias.
+- `scripts/check-seo.mjs` y `package.json`: comprobación repetible de metadatos, sitemap y redirección; incluye la fuente Inter utilizada por Studio.
 - `SEO-AUDIT.md`: este informe y la propuesta editorial; no publica artículos.
 
-`public/robots.txt`, `src/pages/sitemap.xml.ts`, favicon, contenidos Markdown y los cuatro artículos existentes no necesitan cambiar en esta intervención. Los archivos de imágenes antiguas sin seguimiento que ya estaban presentes se dejaron intactos.
+`public/robots.txt`, favicon, contenidos Markdown y los cuatro artículos existentes se mantienen. El sitemap excluye `/about/` porque ahora es una redirección. Los archivos de imágenes antiguas sin seguimiento que ya estaban presentes se dejaron intactos.
 
 ## 8. Estrategia editorial: 30 propuestas
 
@@ -234,7 +238,7 @@ Destinos existentes útiles:
 - **B:** `/blog/arquitectura-automatizacion-ia/`.
 - **C:** `/blog/agentes-ia/`.
 - **D:** `/blog/web-alto-rendimiento/`.
-- **E:** `/about/`.
+- **E:** `/` (Inicio incluye ahora la presentación personal).
 - **F:** `/blog/`.
 
 No se rellenarán las propuestas con supuestas experiencias. Cada artículo debe explicar entorno/versiones, datos de prueba, código o repositorio reproducible, límites, errores y fecha real de revisión. Priorizar ampliar de forma útil A–D antes de crear guías genéricas que compitan con ellas.
@@ -493,7 +497,7 @@ No se rellenarán las propuestas con supuestas experiencias. Cada artículo debe
 
 ### Días 1–30
 
-Revisar y autorizar los cambios locales; después publicar y comprobar respuestas HTTP, caché, redirección `www` y resultados enriquecidos. Configurar Search Console y Bing. Guardar una línea base de consultas, impresiones, clics, CTR y páginas indexadas; no confundir cero datos iniciales con un error. Revisar fechas y tiempos de lectura de A–D. Elegir dos proyectos demostrables y los primeros 3–4 artículos basados en código existente. Ejecutar Lighthouse con fuentes operativas y atender el fondo de Sobre mí si sigue siendo el LCP dominante.
+Revisar y autorizar los cambios locales; después publicar y comprobar respuestas HTTP, caché, redirecciones `www` y `/about/`, y resultados enriquecidos. Configurar Search Console y Bing. Guardar una línea base de consultas, impresiones, clics, CTR y páginas indexadas; no confundir cero datos iniciales con un error. Revisar fechas y tiempos de lectura de A–D. Elegir dos proyectos demostrables y los primeros 3–4 artículos basados en código existente. Volver a medir el LCP de Inicio con la nueva composición.
 
 ### Días 31–60
 
@@ -510,7 +514,7 @@ Revisar datos acumulados y priorizar temas con impresiones relevantes y respuest
 3. Esperar propagación y verificar. Si se prefiere propiedad de prefijo de URL, usar exactamente `https://daovez.dev/` y el método de etiqueta HTML.
 4. Para la etiqueta HTML, configurar en el entorno de compilación `PUBLIC_GOOGLE_SITE_VERIFICATION` con el contenido real del token; para Bing, `PUBLIC_BING_SITE_VERIFICATION`. Las etiquetas no aparecen si estas variables no están definidas. Son tokens publicados por diseño, no claves de API privadas.
 5. Se necesita una compilación/publicación autorizada para que los tokens sean visibles en la web pública; no hay una verificación ya realizada por esta intervención. Usar solo variables del entorno adecuado. Una preview `noindex` no sustituye la verificación de producción.
-6. Enviar `https://daovez.dev/sitemap.xml`. Inspeccionar Inicio, Sobre mí, Blog y un artículo; revisar canonical declarada/elegida, renderizado y estado de indexación. Solicitar indexación selectiva cuando proceda, sin prometer plazos.
+6. Enviar `https://daovez.dev/sitemap.xml`. Inspeccionar Inicio, la redirección `/about/`, Blog y un artículo; revisar canonical declarada/elegida, renderizado y estado de indexación. Solicitar indexación selectiva cuando proceda, sin prometer plazos.
 7. En Bing Webmaster Tools, importar la propiedad desde Search Console si la cuenta lo permite, o añadir/verificar el sitio con el método que facilite Bing. Enviar el mismo sitemap y revisar errores de rastreo. No activar IndexNow con claves ficticias ni sin una necesidad operativa.
 8. Revisar informes semanalmente al principio y después de cada publicación relevante. Search Console permite segmentar por país y dispositivo; no se inventan estadísticas por ciudad de Málaga ni se asegura un volumen mínimo.
 
@@ -519,7 +523,7 @@ Revisar datos acumulados y priorizar temas con impresiones relevantes y respuest
 - Publicar los cambios, ejecutar las reglas de alojamiento y comprobar las cachés sociales de LinkedIn/WhatsApp/X en la URL publicada. Comprobar tags y descarga de imagen no equivale a haber probado todos esos clientes o purgado sus cachés.
 - Tokens reales o DNS para verificar Search Console/Bing; acceso a sus datos de consultas e indexación.
 - Lighthouse, validador externo Schema.org/Rich Results y datos de campo CrUX; las fuentes reales ya se comprobaron en local y no hay puntuaciones inventadas.
-- LCP móvil de Sobre mí por encima del objetivo bajo la simulación estricta; otra codificación exigiría comprobar calidad antes de aceptarla.
+- Las mediciones históricas de LCP de Sobre mí ya no representan una página independiente; volver a medir Inicio tras publicar el rediseño.
 - Contraste del azul eléctrico: no se corrige sin autorización para modificar identidad visual.
 - Autorización editorial para ampliar notas, ajustar sus tiempos de lectura, añadir contexto personal comprobable, bylines, ejemplos, enlaces de proyectos y enlaces al perfil desde los artículos.
 - URLs de repositorios/demos y verificación operativa de los perfiles públicos; no se ha modificado ninguna cuenta externa.

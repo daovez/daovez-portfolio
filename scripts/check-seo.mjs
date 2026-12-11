@@ -5,15 +5,24 @@ import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 
 const root = new URL('../dist/', import.meta.url);
+const aboutRedirectPath = new URL('about/index.html', root);
 const htmlFiles = [];
 function collect(directory) {
   for (const entry of readdirSync(directory, { withFileTypes: true })) {
     const path = join(directory, entry.name);
     if (entry.isDirectory()) collect(path);
-    else if (entry.name === 'index.html') htmlFiles.push(path);
+    else if (entry.name === 'index.html' && path !== fileURLToPath(aboutRedirectPath)) htmlFiles.push(path);
   }
 }
 collect(fileURLToPath(root));
+assert.ok(existsSync(aboutRedirectPath), 'Missing the legacy About redirect');
+const aboutRedirect = readFileSync(aboutRedirectPath, 'utf8');
+assert.match(aboutRedirect, /http-equiv="refresh" content="0;url=\/"/);
+assert.match(aboutRedirect, /<link rel="canonical" href="https:\/\/daovez\.dev\/">/);
+const vercelConfig = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));
+assert.ok(vercelConfig.redirects.some(redirect => (
+  redirect.source === '/about/:path*' && redirect.destination === '/' && redirect.permanent
+)), 'Missing the permanent /about/ redirect');
 const titles = new Set();
 const descriptions = new Set();
 const canonicalUrls = new Set();
@@ -35,9 +44,14 @@ for (const path of htmlFiles) {
   assert.equal((html.match(/<h1\b/g) ?? []).length, 1, `H1 count in ${path}`);
   assert.match(html, /<html\b[^>]*lang="es-ES"/);
   const meta = new Map();
+  const articleTags = [];
   for (const tag of head.match(/<meta\b[^>]*>/g) ?? []) {
     const key = attribute(tag, 'name') ?? attribute(tag, 'property');
     if (!key) continue;
+    if (key === 'article:tag') {
+      articleTags.push(attribute(tag, 'content'));
+      continue;
+    }
     assert.ok(!meta.has(key), `Repeated ${key} in ${path}`);
     meta.set(key, attribute(tag, 'content'));
   }
@@ -56,6 +70,18 @@ for (const path of htmlFiles) {
   assert.ok(canonical.startsWith('https://daovez.dev/') && canonical.endsWith('/'));
   assert.ok(!canonical.includes('?') && !canonicalUrls.has(canonical));
   canonicalUrls.add(canonical);
+  if (canonical === 'https://daovez.dev/') {
+    assert.equal((html.match(/<header\b[^>]*id="site-navigation"/g) ?? []).length, 1, 'Home must render one site-navigation header');
+    assert.equal((html.match(/<nav\b/g) ?? []).length, 1, 'Home must render one navbar');
+  }
+  if (canonical === 'https://daovez.dev/blog/') {
+    assert.equal((html.match(/<header\b[^>]*id="site-navigation"/g) ?? []).length, 1, 'Blog must render one site-navigation header');
+    assert.equal((html.match(/<nav\b/g) ?? []).length, 1, 'Blog must render one navbar');
+    assert.match(html, /data-article-search/);
+    assert.match(html, /data-category-filter/);
+    assert.match(html, /data-tag-select/);
+    assert.match(html, /class="blog-theme"/);
+  }
   assert.equal(meta.get('og:url'), canonical);
   const scripts = [...head.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>(.*?)<\/script>/gs)];
   assert.equal(scripts.length, 1);
@@ -70,11 +96,18 @@ for (const path of htmlFiles) {
     'https://github.com/daovez', 'https://www.linkedin.com/in/daovez/', 'https://www.youtube.com/@daovez',
   ]);
   assert.ok(nodes.some(node => node['@type'] === 'WebSite' && node.name === 'DAOVEZ'));
-  if (canonical.endsWith('/about/')) assert.ok(nodes.some(node => node['@type'] === 'ProfilePage' && node.mainEntity['@id'] === person['@id']));
+  if (canonical === 'https://daovez.dev/') {
+    assert.ok(nodes.some(node => node['@type'] === 'ProfilePage' && node.mainEntity['@id'] === person['@id']));
+  }
   if (canonical.includes('/blog/') && !canonical.endsWith('/blog/')) {
     const article = nodes.find(node => node['@type'] === 'BlogPosting');
     assert.ok(article && Number.isFinite(Date.parse(article.datePublished)));
     assert.equal(article.author['@id'], person['@id']);
+    assert.ok(article.image);
+    assert.ok(meta.get('article:section'));
+    assert.ok(articleTags.length > 0);
+    assert.match(html, /data-reading-progress/);
+    assert.match(html, /class="article-contents"/);
     assert.equal(meta.get('og:type'), 'article');
   }
   for (const node of nodes.filter(node => node['@type'] === 'BreadcrumbList')) {
@@ -94,11 +127,18 @@ const sitemap = readFileSync(new URL('sitemap.xml', root), 'utf8');
 const locations = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]);
 assert.equal(new Set(locations).size, locations.length);
 assert.deepEqual(new Set(locations), canonicalUrls);
+assert.ok(!canonicalUrls.has('https://daovez.dev/about/'));
 assert.match(readFileSync(new URL('robots.txt', root), 'utf8'), /Sitemap: https:\/\/daovez.dev\/sitemap.xml/);
+const rss = readFileSync(new URL('rss.xml', root), 'utf8');
+assert.match(rss, /<rss version="2\.0">/);
+assert.equal((rss.match(/<item>/g) ?? []).length, canonicalUrls.size - 2, 'RSS entries should match published articles');
+for (const url of locations.filter(location => location.includes('/blog/') && !location.endsWith('/blog/'))) {
+  assert.ok(rss.includes(`<guid isPermaLink="true">${url}</guid>`), `RSS is missing ${url}`);
+}
 for (const icon of ['favicon.svg', 'favicon.ico', 'favicon-32.png', 'favicon-192.png', 'apple-touch-icon.png']) assert.ok(existsSync(new URL(icon, root)));
 const fontSources = JSON.parse(readFileSync(new URL('../src/assets/fonts/SOURCES.json', import.meta.url), 'utf8'));
 for (const font of fontSources.files) {
   const bytes = readFileSync(new URL(`../src/assets/fonts/${font.filename}`, import.meta.url));
   assert.equal(createHash('sha256').update(bytes).digest('hex'), font.sha256);
 }
-console.log(`SEO checks passed: ${htmlFiles.length} pages, unique metadata, identity graph, breadcrumbs, sitemap, icons, social assets and original font hashes.`);
+console.log(`SEO checks passed: ${htmlFiles.length} pages, /about/ redirect, metadata, blog schema and RSS, sitemap, icons, social assets and original font hashes.`);

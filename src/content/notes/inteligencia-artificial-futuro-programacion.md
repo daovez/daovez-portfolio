@@ -3,7 +3,13 @@ title: "La inteligencia artificial y el futuro de la programación: ¿el fin del
 date: 2026-12-10
 description: "Cómo la inteligencia artificial transforma la programación: productividad, agentes autónomos, empleo y competencias del desarrollador del futuro."
 category: "Inteligencia artificial"
+tags:
+  - Programación
+  - Agentes de IA
+  - Empleo
 readTime: "5 min"
+cover: "/images/blog/ai-programming-cover.webp"
+coverAlt: "Portátil con una interfaz de programación y automatización"
 draft: false
 ---
 

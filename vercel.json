@@ -6,6 +6,11 @@
       "has": [{ "type": "host", "value": "www\\.daovez\\.dev" }],
       "destination": "https://daovez.dev/:path*",
       "permanent": true
+    },
+    {
+      "source": "/about/:path*",
+      "destination": "/",
+      "permanent": true
     }
   ],
   "headers": [

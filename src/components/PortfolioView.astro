@@ -1,120 +1,438 @@
 ---
 import Social from './Social.astro';
-import studioLogo from '../assets/daovez-studio-330.webp';
+import studioLogo from '../assets/daovez-studio-current.png';
 import portrait from '../assets/david-monochrome.png';
 import { Image } from 'astro:assets';
 import BrandAsterisk from './BrandAsterisk.astro';
 import { projects } from '../lib/projects';
 
-interface Props {
-  isAbout?: boolean;
-}
-
-const { isAbout = false } = Astro.props;
-const featured = [
+const featured: { title: string; caption: string; href?: string }[] = [
   ...projects,
-  { title: 'daovez studio', caption: 'Diseño y desarrollo web para negocios.', href: 'https://daovezstudio.com' },
+  { title: 'DAOVEZ Studio', caption: 'Diseño y desarrollo web para negocios.', href: 'https://daovezstudio.com' },
 ];
 ---
-<section class:list={['home', { 'about-content-view': isAbout }]} aria-label={isAbout ? 'Sobre mí' : 'Presentación'}>
-{isAbout && <div class="hero-portrait"><Image class="portrait-image" src={portrait} widths={[320, 480, 640, 800, 1024]} sizes="(max-width: 767px) calc(100vw - 32px), (max-width: 1023px) 42vw, 480px" width={640} format="webp" alt="Retrato de David López con gafas" fetchpriority="high" decoding="async" /></div>}
-<div class="hero-copy">
-{isAbout ? <>
-<h1>Sobre mí</h1>
-<div class="about-bio">
-<p>Construyo puentes entre tecnología, inteligencia artificial y eficiencia empresarial. Desde <a href="https://daovezstudio.com" target="_blank" rel="noopener">daovez studio ↗</a>, diseño arquitecturas de automatización y entornos web de alto rendimiento para que los negocios operen de forma autónoma, segura y escalable. Priorizo la funcionalidad real y el retorno de inversión por encima del ruido tecnológico.</p>
-<p>Compagino esta práctica con mi formación en <strong >Ingeniería de la Inteligencia Artificial en la UNED</strong>, la divulgación en mi plataforma educativa de automatización <a href="https://daovez.com" target="_blank" rel="noopener" class="text-white font-medium underline decoration-white/30 underline-offset-4 hover:decoration-white transition-colors">daovez.com ↗</a> y mi labor como autor bajo el sello <strong class="brand-name">ediciones daovez</strong>, donde escribo libros sobre <strong >automatización e Inteligencia Artificial</strong> concebidos como una hoja de ruta clara desde la estrategia hasta la implementación técnica.</p>
-<div class="about-family">
-<p>Fuera del código, los servidores y el diseño, mi proyecto más importante y mi mayor motor diario es ser el <strong >papi de Santi</strong>.</p>
-</div>
-</div>
-</> : <>
-<h1><span>Hola, soy</span><span>David López</span></h1>
-<p>Construyo software. Automatizo procesos. Integro inteligencia artificial para resolver problemas reales.</p>
-<div class="hero-actions"><a class="hero-secondary" href="mailto:yo@daovez.com">Contacto</a><a class="studio-button" href="https://daovezstudio.com" aria-label="Visitar daovez studio"><img class="studio-logo" src={studioLogo.src} width={studioLogo.width} height={studioLogo.height} alt="daovez studio" /></a><button class="cv-button" type="button" aria-label="Descargar CV" title="Descargar CV" aria-disabled="true"><span aria-hidden="true">CV</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16m-6-6 6 6 6-6" /></svg></button></div>
-</>}
-</div>
-{!isAbout && <aside class="latest-work" aria-label="Mis trabajos"><div class="latest-copy"><h2 class="works-title">Mis trabajos</h2><ol class="featured-projects">{featured.map((project) => <li><div class="featured-project"><span class="project-asterisk" aria-hidden="true"><BrandAsterisk /></span><span><strong>{project.title}</strong><small>{project.caption}</small></span></div></li>)}</ol></div>
-</aside>}
-{!isAbout && <div class="hero-social"><Social /></div>}
+<section class="home" aria-labelledby="home-name">
+  <div class="home-wordmark">
+    <h1 id="home-name">david lópez</h1>
+    <figure class="home-portrait">
+      <Image
+        class="portrait-image"
+        src={portrait}
+        widths={[320, 480, 640, 800, 1024]}
+        sizes="(max-width: 600px) clamp(93px, 28.8vw, 136px), clamp(136px, 19.4vw, 280px)"
+        width={640}
+        format="webp"
+        alt="Retrato en blanco y negro de David López"
+        fetchpriority="high"
+        decoding="async"
+      />
+    </figure>
+  </div>
+
+  <section class="hero-copy" aria-label="Presentación personal">
+    <h2 class="intro-heading"><span>Hola, soy</span><strong>David López</strong></h2>
+    <p>Construyo software. Automatizo procesos. Integro inteligencia artificial para resolver problemas reales.</p>
+
+    <button class="about-toggle" type="button" aria-expanded="false" aria-controls="about-details">
+      Saber más +
+    </button>
+    <div id="about-details" class="about-disclosure" aria-hidden="true" inert>
+      <div class="about-disclosure-inner">
+        <div class="about-bio">
+          <p>Construyo puentes entre tecnología, inteligencia artificial y eficiencia empresarial. Desde <a href="https://daovezstudio.com" target="_blank" rel="noopener">daovez studio ↗</a>, diseño arquitecturas de automatización y entornos web de alto rendimiento para que los negocios operen de forma autónoma, segura y escalable. Priorizo la funcionalidad real y el retorno de inversión por encima del ruido tecnológico.</p>
+          <p>Compagino esta práctica con mi formación en <strong>Ingeniería de la Inteligencia Artificial en la UNED</strong>, la divulgación en mi plataforma educativa de automatización <a href="https://daovez.com" target="_blank" rel="noopener" class="text-white font-medium underline decoration-white/30 underline-offset-4 hover:decoration-white transition-colors">daovez.com ↗</a> y mi labor como autor bajo el sello <strong class="brand-name">ediciones daovez</strong>, donde escribo libros sobre <strong>automatización e Inteligencia Artificial</strong> concebidos como una hoja de ruta clara desde la estrategia hasta la implementación técnica.</p>
+          <div class="about-family">
+            <p>Fuera del código, los servidores y el diseño, mi proyecto más importante y mi mayor motor diario es ser el <strong>papi de Santi</strong>.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-actions">
+      <a class="hero-secondary" href="mailto:yo@daovez.com">Contacto</a>
+      <a class="studio-button" href="https://daovezstudio.com" aria-label="Visitar DAOVEZ Studio">
+        <Image class="studio-logo" src={studioLogo} width={330} format="webp" alt="DAOVEZ Studio" decoding="async" />
+      </a>
+      <button class="cv-button" type="button" aria-label="Descargar CV" title="Descargar CV" aria-disabled="true">
+        <span aria-hidden="true">CV</span>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16m-6-6 6 6 6-6" /></svg>
+      </button>
+    </div>
+  </section>
+
+  <aside class="latest-work" aria-labelledby="selected-projects">
+    <h2 id="selected-projects" class="works-title">Proyectos seleccionados</h2>
+    <ol class="featured-projects">
+      {featured.map((project) => (
+        <li>
+          <div class="featured-project">
+            <span class="project-asterisk" aria-hidden="true"><BrandAsterisk /></span>
+            {project.href ? (
+              <a class="project-details" href={project.href} target="_blank" rel="noopener noreferrer">
+                <strong>{project.title}</strong>
+                <small>{project.caption}</small>
+                <span class="project-arrow" aria-hidden="true">↗</span>
+              </a>
+            ) : (
+              <span class="project-details">
+                <strong>{project.title}</strong>
+                <small>{project.caption}</small>
+              </span>
+            )}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </aside>
+
+  <footer class="home-footer">
+    <p>Málaga, España <span aria-hidden="true">·</span> @daovez</p>
+    <div class="hero-social"><Social /></div>
+  </footer>
 </section>
+
+<script>
+  const aboutToggle = document.querySelector<HTMLButtonElement>('.about-toggle');
+  const aboutDetails = document.getElementById('about-details');
+
+  if (aboutToggle && aboutDetails) {
+    aboutToggle.addEventListener('click', () => {
+      const expanded = aboutToggle.getAttribute('aria-expanded') === 'true';
+      aboutToggle.setAttribute('aria-expanded', String(!expanded));
+      aboutToggle.textContent = expanded ? 'Saber más +' : 'Saber menos −';
+      aboutDetails.setAttribute('aria-hidden', String(expanded));
+      aboutDetails.inert = expanded;
+
+      if (expanded && aboutDetails.contains(document.activeElement)) {
+        aboutToggle.focus();
+      }
+    });
+  }
+</script>
+
 <style>
-.home {
-  position:relative; isolation:isolate; display:grid;
-  grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);
-  grid-template-areas:"copy works" "social works";
-  grid-template-rows:auto auto; align-items:center; align-content:center;
-  gap:24px clamp(32px,5vw,80px); height:auto; min-height:0;
-  padding:clamp(32px,4vw,64px) 0;
-}
-.home > * { min-width:0; }
-.home .hero-copy { grid-area:copy; position:static; width:auto; max-width:none; padding:0; z-index:2; }
-.hero-copy h1 { margin:0; max-width:none; color:var(--text); font-size:clamp(40px,5.9vw,88px); font-weight:700; line-height:1.04; letter-spacing:-.055em; }
-.hero-copy h1 span { display:block; }
-.home .hero-copy > p { max-width:35ch; margin:22px 0 0; font-size:clamp(18px,1.8vw,26px); line-height:1.45; letter-spacing:-.025em; }
-.hero-actions { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:28px; }
-.hero-actions a { display:inline-flex; align-items:center; justify-content:center; flex:1 1 144px; max-width:190px; min-width:0; min-height:44px; padding:6px 12px; border:1px solid rgb(210 215 220 / 15%); border-radius:999px; font-size:16px; color:var(--text); background:rgb(105 112 118 / 5%); text-align:center; overflow-wrap:anywhere; box-shadow:inset 0 1px rgb(255 255 255 / 3%); transition:color .2s,border-color .2s,filter .2s; }
-.hero-actions .hero-secondary { font-size:clamp(16px,1.2vw,18px); font-weight:700; letter-spacing:-.04em; }
-.hero-actions a:hover,.hero-actions a:focus-visible { color:#0055ff; border-color:#0055ff; filter:drop-shadow(0 0 4px rgb(0 85 255 / 35%)); }
-.studio-logo { display:block; width:100px; height:auto; max-width:100%; max-height:32px; object-fit:contain; transition:filter .2s; }
-.studio-button:hover .studio-logo,.studio-button:focus-visible .studio-logo { filter:brightness(0) saturate(100%) invert(25%) sepia(100%) saturate(5776%) hue-rotate(222deg) brightness(101%) contrast(110%); }
-.hero-actions .cv-button { display:inline-flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; flex:0 0 44px; width:44px; height:44px; min-width:44px; max-width:44px; min-height:44px; max-height:44px; aspect-ratio:1; padding:0; border:1px solid rgb(210 215 220 / 15%); border-radius:50%; background:transparent; color:var(--text); font-size:12px; font-weight:600; line-height:1; box-shadow:none; transition:color .2s,border-color .2s,filter .2s; }
-.hero-actions .cv-button:hover,.hero-actions .cv-button:focus-visible { color:#0055ff; border-color:#0055ff; background:transparent; filter:drop-shadow(0 0 4px rgb(0 85 255 / 35%)); }
-.cv-button svg { flex-shrink:0; }
-.home .hero-social { grid-area:social; position:static; inset:auto; transform:none; align-self:start; z-index:2; }
-.hero-social :global(.social) { flex-direction:row; justify-content:flex-start; gap:16px; }
-.hero-social :global(.social svg) { width:34px; height:34px; }
-.hero-social :global(.social a) { transition:color .2s,filter .2s; }
-.hero-social :global(.social a:hover),.hero-social :global(.social a:focus-visible) { color:#0055ff; filter:drop-shadow(0 0 4px rgb(0 85 255 / 45%)); }
-.home .latest-work { grid-area:works; position:static; inset:auto; display:block; align-self:center; padding:0; margin:0; border:0; background:transparent; box-shadow:none; overflow:visible; }
-.home .latest-work::before { display:none; }
-.home .latest-copy { padding:0; margin:0; border:0; }
-.works-title { margin:0 0 22px; color:var(--text); font-size:clamp(28px,3vw,44px); font-weight:700; line-height:1.2; }
-.featured-projects { list-style:none; padding:0; margin:0; }
-.featured-projects li { border-bottom:1px solid var(--line); transition:border-color .2s; }
-.featured-projects li:hover { border-color:rgb(255 255 255 / 22%); }
-.featured-projects li:last-child { border-bottom:0; }
-.featured-project { display:flex; align-items:flex-start; gap:clamp(12px,1.4vw,20px); padding:clamp(16px,1.4vw,22px) 0; }
-.featured-project > span:last-child { min-width:0; overflow-wrap:anywhere; }
-.project-asterisk { display:flex; align-items:center; justify-content:center; flex:0 0 22px; width:22px; height:1.4em; font-size:clamp(20px,2.1vw,30px); color:#0055ff; }
-.project-asterisk :global(svg) { display:block; width:22px; height:22px; }
-.featured-projects strong { display:block; font-size:clamp(20px,2.1vw,30px); font-weight:500; line-height:1.4; }
-.featured-projects small { display:block; margin-top:6px; color:var(--muted); font-size:clamp(16px,1.4vw,20px); line-height:1.45; }
-.home.about-content-view { grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); grid-template-areas:"copy portrait"; grid-template-rows:auto; }
-.about-content-view .hero-copy h1 { font-size:clamp(40px,5.5vw,80px); }
-.about-bio { margin-top:24px; }
-.about-bio p { margin:0; max-width:none; font-size:clamp(16px,1.35vw,20px); line-height:1.6; overflow-wrap:anywhere; }
-.about-bio p + p { margin-top:18px; }
-.about-bio strong { color:var(--text); font-weight:500; }
-.about-bio a,.about-bio .brand-name { color:#0055ff; }
-.about-bio a { text-decoration:underline; text-decoration-color:rgb(0 85 255 / 45%); text-underline-offset:4px; }
-.about-bio a:hover,.about-bio a:focus-visible { text-decoration-color:#0055ff; }
-.about-family { margin-top:24px; }
-.home .hero-portrait { grid-area:portrait; position:relative; inset:auto; align-self:stretch; justify-self:stretch; width:100%; max-width:none; min-height:0; height:auto; margin:0; aspect-ratio:auto; contain:size; background:transparent; border:0; border-radius:20px; overflow:hidden; z-index:1; }
-.portrait-image { position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:contain; object-position:center; border-radius:20px; filter:grayscale(1); }
-@media(max-width:1023px) {
-  .home { column-gap:32px; }
-  .hero-copy h1 { font-size:clamp(40px,5.5vw,56px); }
-  .hero-actions { gap:10px; }
-  .home.about-content-view { grid-template-columns:minmax(0,1fr); grid-template-areas:"copy" "portrait"; gap:32px; }
-  .home .hero-portrait { position:static; contain:none; align-self:center; justify-self:center; max-width:360px; overflow:visible; }
-  .portrait-image { position:static; width:100%; height:auto; }
-}
-@media(max-width:767px) {
-  .home { grid-template-columns:minmax(0,1fr); grid-template-areas:"copy" "social" "works"; gap:28px; padding:32px 0; }
-  .hero-copy h1 { font-size:clamp(36px,8.5vw,60px); }
-  .home .hero-copy > p { font-size:18px; margin-top:20px; }
-  .home .latest-work { margin-top:12px; }
-  .home.about-content-view { grid-template-columns:minmax(0,1fr); grid-template-areas:"copy" "portrait"; gap:32px; }
-  .home .hero-portrait { position:static; contain:none; align-self:center; justify-self:center; max-width:360px; overflow:visible; }
-  .portrait-image { position:static; width:100%; height:auto; }
-}
-@media(max-width:650px) {
-  .hero-actions { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px; gap:8px; }
-  .hero-actions a { width:100%; max-width:none; padding-inline:8px; }
-  .about-content-view .hero-copy h1 { font-size:clamp(36px,9vw,52px); }
-}
-@media(prefers-reduced-motion:reduce) {
-  .hero-actions a,.hero-actions .cv-button,.studio-logo,.featured-projects li,.hero-social :global(.social a) { transition:none; }
-}
+  .home {
+    --studio-gutter: clamp(24px, 5vw, 80px);
+    --studio-portrait-width: clamp(136px, 19.4vw, 280px);
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
+    grid-template-areas:
+      "wordmark wordmark"
+      "intro projects"
+      "footer footer";
+    align-content: center;
+    align-items: start;
+    gap: clamp(16px, 2.4svh, 22px) clamp(24px, 3vw, 40px);
+    min-height: 100svh;
+    padding: clamp(112px, 15svh, 164px) var(--studio-gutter) 40px;
+  }
+
+  .home > * { min-width: 0; }
+  .home-wordmark {
+    grid-area: wordmark;
+    position: relative;
+    min-height: max(.792em, clamp(113.33px, 16.1667vw, 233.33px));
+    overflow: visible;
+    color: #0057ff;
+    font-size: clamp(3.366rem, min(16.72vw, calc(42.504svh - 137.28px)), 17.6rem);
+  }
+  .home-wordmark h1 {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    color: #0057ff;
+    font-family: Ubuntu, sans-serif;
+    font-size: 90%;
+    font-weight: 500;
+    letter-spacing: -.11em;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .home-portrait {
+    position: absolute;
+    z-index: 2;
+    top: 2%;
+    right: 9%;
+    width: var(--studio-portrait-width);
+    aspect-ratio: 1.2;
+    margin: 0;
+  }
+  .portrait-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 24%;
+    filter: grayscale(1);
+  }
+
+  .hero-copy { grid-area: intro; align-self: start; }
+  .intro-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0 0 8px;
+    color: var(--text);
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -.025em;
+    line-height: 1.35;
+  }
+  .intro-heading strong { font-weight: 500; }
+  .hero-copy > p {
+    max-width: 500px;
+    margin: 0;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
+  .about-toggle {
+    display: inline-block;
+    margin: 8px 0 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.5;
+    cursor: pointer;
+    transition: color 180ms ease;
+  }
+  .about-toggle:hover, .about-toggle:focus-visible { color: #0057ff; }
+  .about-disclosure {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows 300ms ease, opacity 200ms ease;
+  }
+  .about-disclosure[aria-hidden="false"] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+  .about-disclosure-inner { min-height: 0; overflow: hidden; }
+  .about-bio { padding-top: 16px; }
+  .about-bio p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+  }
+  .about-bio p + p { margin-top: 12px; }
+  .about-bio strong { color: var(--text); font-weight: 500; }
+  .about-bio a, .about-bio .brand-name { color: #0057ff; }
+  .about-bio a {
+    text-decoration: underline;
+    text-decoration-color: rgb(0 87 255 / 45%);
+    text-underline-offset: 4px;
+  }
+  .about-bio a:hover, .about-bio a:focus-visible { text-decoration-color: #0057ff; }
+  .about-family { margin-top: 12px; }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 18px;
+  }
+  .hero-actions .hero-secondary, .hero-actions .studio-button {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    height: 34px;
+    min-height: 34px;
+    padding: 0 12px;
+    border: 1px solid rgb(243 245 255 / 18%);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text);
+    font-size: 13px;
+    text-align: center;
+    transition: color 180ms ease, border-color 180ms ease;
+  }
+  .hero-actions .hero-secondary:hover, .hero-actions .hero-secondary:focus-visible,
+  .hero-actions .studio-button:hover, .hero-actions .studio-button:focus-visible {
+    border-color: #0057ff;
+    color: #0057ff;
+  }
+  .hero-actions .studio-button { width: 108px; padding: 0 9px; }
+  .studio-logo { display: block; width: 84px; height: auto; max-width: 100%; max-height: 28px; object-fit: contain; }
+  .hero-actions .cv-button {
+    display: inline-flex;
+    flex: 0 0 34px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    min-height: 34px;
+    padding: 0;
+    border: 1px solid rgb(243 245 255 / 18%);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text);
+    font-size: 9px;
+    font-weight: 600;
+    line-height: 1;
+    transition: color 180ms ease, border-color 180ms ease;
+  }
+  .hero-actions .cv-button[aria-disabled="true"] { cursor: not-allowed; }
+  .hero-actions .cv-button:hover, .hero-actions .cv-button:focus-visible {
+    border-color: #0057ff;
+    color: #0057ff;
+  }
+  .cv-button svg { flex-shrink: 0; }
+
+  .latest-work { grid-area: projects; align-self: start; }
+  .works-title {
+    margin: 0 0 8px;
+    color: var(--text);
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.35;
+  }
+  .featured-projects {
+    display: flex;
+    flex-direction: column;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .featured-projects li { border-bottom: 1px solid var(--line); }
+  .featured-projects li:last-child { border-bottom: 0; }
+  .featured-project {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 0;
+  }
+  .project-asterisk {
+    display: flex;
+    flex: 0 0 16px;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 1.4em;
+    color: #0057ff;
+  }
+  .project-asterisk :global(svg) { display: block; width: 15px; height: 15px; }
+  .project-details {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    column-gap: 10px;
+    color: inherit;
+  }
+  .project-details strong {
+    grid-column: 1;
+    display: block;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+  .project-details small {
+    grid-column: 1;
+    display: block;
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .project-arrow {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .project-details:hover strong, .project-details:focus-visible strong { color: #0057ff; }
+
+  .home-footer {
+    grid-area: footer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: clamp(8px, 1.5svh, 14px);
+  }
+  .home-footer > p { margin: 0; color: var(--muted); font-size: 13px; }
+  .hero-social :global(.social) { flex-direction: row; justify-content: flex-end; gap: 8px; }
+  .hero-social :global(.social a) { width: 28px; height: 28px; min-width: 28px; min-height: 28px; }
+  .hero-social :global(.social svg) { width: 18px; height: 18px; }
+  .hero-social :global(.social a:hover), .hero-social :global(.social a:focus-visible) { color: #0057ff; }
+
+  @media (min-width: 901px) and (max-height: 780px) {
+    .home { padding-top: 100px; padding-bottom: 24px; }
+    .home-wordmark { font-size: clamp(3.366rem, min(16.28vw, calc(49.72svh - 176px)), 14.96rem); }
+    .home-wordmark { min-height: max(.783em, clamp(113.33px, 15.7083vw, 226.67px)); }
+    .home { row-gap: clamp(12px, 2svh, 18px); }
+  }
+  @media (min-width: 601px) and (max-width: 900px) and (max-height: 700px) {
+    .home { padding-top: 90px; padding-bottom: 24px; }
+    .home-wordmark { font-size: clamp(3.08rem, min(14.96vw, calc(49.72svh - 171.6px)), 11rem); }
+  }
+  @media (max-width: 900px) {
+    .home { padding-top: clamp(120px, 16svh, 160px); }
+    .home-wordmark { font-size: clamp(3.432rem, 14.96vw, 11rem); }
+    .home-wordmark { min-height: max(.792em, clamp(113.33px, 16.1667vw, 233.33px)); }
+    .home { column-gap: 24px; }
+  }
+  @media (max-width: 600px) {
+    .home {
+      --studio-gutter: 20px;
+      --studio-portrait-width: clamp(93px, 28.8vw, 136px);
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: "wordmark" "intro" "projects" "footer";
+      gap: 20px;
+      padding: 126px 20px 96px;
+    }
+    .home-wordmark {
+      min-height: max(.846em, clamp(77.5px, 24vw, 113.33px));
+      font-size: clamp(2.2rem, 13.2vw, 7.92rem);
+    }
+    .home-portrait { right: 5%; }
+    .hero-copy > p { max-width: 42ch; }
+    .latest-work { margin-top: 4px; }
+    .home-footer { margin-top: 0; }
+  }
+  @media (max-width: 600px) and (max-height: 700px) {
+    .home { padding-top: 84px; padding-bottom: 24px; gap: 14px; }
+    .home-wordmark { font-size: clamp(1.98rem, 10.56vw, 3.96rem); }
+    .home-wordmark { min-height: max(.846em, clamp(77.5px, 24vw, 113.33px)); }
+    .intro-heading { margin-bottom: 5px; font-size: 14px; }
+    .hero-copy > p { font-size: 12px; line-height: 1.4; }
+    .about-bio p { font-size: 12px; line-height: 1.4; }
+    .about-bio p + p, .about-family { margin-top: 8px; }
+    .about-bio { padding-top: 12px; }
+    .about-toggle, .project-details small, .home-footer > p { font-size: 11px; }
+    .works-title { margin-bottom: 5px; font-size: 14px; }
+    .project-details strong { font-size: 12px; }
+    .featured-project { padding: 7px 0; }
+    .hero-actions { margin-top: 12px; }
+  }
+  @media (max-width: 320px) {
+    .hero-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 40px; }
+  }
+  @media (max-height: 520px) {
+    .home { align-content: start; padding-top: clamp(74px, 18svh, 84px); padding-bottom: 8px; row-gap: 10px; }
+    .home-wordmark { font-size: clamp(1.87rem, min(7.92vw, 8.8svh), 5.72rem); }
+    .home-wordmark { min-height: max(.738em, clamp(70px, 16.1667vw, 233.33px)); }
+  }
+  @media (max-width: 600px) and (max-height: 520px) {
+    .home { padding-top: 68px; }
+    .home-wordmark { font-size: clamp(1.65rem, 7.92svh, 3.08rem); }
+    .home-wordmark { min-height: max(.738em, clamp(70px, 20vw, 100px)); }
+    .home { --studio-portrait-width: clamp(84px, 24vw, 120px); }
+    .home-portrait { right: 5%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .about-toggle, .about-disclosure, .hero-actions a, .hero-actions .cv-button { transition: none; }
+  }
 </style>

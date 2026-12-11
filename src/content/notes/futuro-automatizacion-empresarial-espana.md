@@ -3,7 +3,13 @@ title: "El futuro de la automatización empresarial en España"
 date: 2026-12-09
 description: "Análisis de la automatización empresarial en España: adopción de IA, diferencias entre empresas y oportunidades en Andalucía hacia 2030."
 category: "Automatización"
+tags:
+  - Empresas
+  - Pymes
+  - Inteligencia artificial
 readTime: "4 min"
+cover: "/images/blog/automation-cover.webp"
+coverAlt: "Escritorio con un flujo de automatización empresarial en pantalla"
 draft: false
 ---
 

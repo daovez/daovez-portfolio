@@ -2,6 +2,10 @@ interface ArticleSummary {
   id: string;
   title: string;
   date: string;
+  description?: string;
+  category?: string;
+  tags?: string[];
+  cover?: string;
 }
 
 interface SeoOptions {
@@ -10,8 +14,12 @@ interface SeoOptions {
   title: string;
   description: string;
   image: string;
+  imageWidth?: number;
+  imageHeight?: number;
   portrait: string;
   publishedTime?: string;
+  articleSection?: string;
+  keywords?: string[];
   articles?: ArticleSummary[];
   projects?: { slug: string; title: string; caption: string }[];
 }
@@ -23,7 +31,10 @@ export const personalProfiles = [
 ];
 
 export function createSeoGraph(options: SeoOptions) {
-  const { site, path, title, description, image, portrait, publishedTime, articles = [], projects = [] } = options;
+  const {
+    site, path, title, description, image, imageWidth = 1200, imageHeight = 630, portrait,
+    publishedTime, articleSection, keywords = [], articles = [], projects = [],
+  } = options;
   const url = new URL(path, site).href;
   const absolute = (path: string) => new URL(path, site).href;
   const personId = absolute('/#person');
@@ -31,7 +42,7 @@ export function createSeoGraph(options: SeoOptions) {
   const pageId = `${url}#webpage`;
   const blogId = absolute('/blog/#blog');
   const isArticle = Boolean(publishedTime);
-  const isProfile = path === '/' || path === '/about/';
+  const isProfile = path === '/';
   const breadcrumbId = `${url}#breadcrumb`;
   const projectIds = projects.map(project => absolute(`/#project-${project.slug}`));
   const graph: Record<string, unknown>[] = [
@@ -64,7 +75,10 @@ export function createSeoGraph(options: SeoOptions) {
       ...(articles.length ? { blogPost: articles.map(article => ({
         '@type': 'BlogPosting', '@id': `${absolute(`/blog/${article.id}/`)}#article`,
         url: absolute(`/blog/${article.id}/`), headline: article.title,
-        datePublished: article.date, author: { '@id': personId },
+        datePublished: article.date, description: article.description,
+        articleSection: article.category, keywords: article.tags,
+        image: article.cover ? absolute(article.cover) : undefined,
+        author: { '@id': personId },
       })) } : {}),
     });
   }
@@ -73,9 +87,9 @@ export function createSeoGraph(options: SeoOptions) {
     graph.push({
       '@type': 'BlogPosting', '@id': `${url}#article`, url,
       headline: title, description, inLanguage: 'es-ES', datePublished: publishedTime,
+      image, articleSection, ...(keywords.length ? { keywords } : {}),
       author: { '@id': personId }, publisher: { '@id': personId },
       mainEntityOfPage: { '@id': pageId }, isPartOf: { '@id': blogId },
-      // The social card is a site-wide identity image, not an article illustration.
     });
   }
 
@@ -90,7 +104,6 @@ export function createSeoGraph(options: SeoOptions) {
   if (path !== '/') {
     const crumbs = [{ name: 'Inicio', url: site.href }];
     if (path.startsWith('/blog/')) crumbs.push({ name: 'Blog', url: absolute('/blog/') });
-    if (path === '/about/') crumbs.push({ name: 'Sobre mí', url });
     if (isArticle) crumbs.push({ name: title, url });
     graph.push({
       '@type': 'BreadcrumbList', '@id': breadcrumbId,
@@ -100,6 +113,7 @@ export function createSeoGraph(options: SeoOptions) {
     });
   }
 
-  graph.push({ '@type': 'ImageObject', '@id': absolute('/#social-image'), url: image, width: 1200, height: 630 });
+  const imageId = isArticle ? `${url}#image` : absolute('/#social-image');
+  graph.push({ '@type': 'ImageObject', '@id': imageId, url: image, width: imageWidth, height: imageHeight });
   return { '@context': 'https://schema.org', '@graph': graph };
 }
