@@ -21,8 +21,8 @@ const { note, priority = false } = Astro.props;
   .meta { display:flex; align-items:baseline; justify-content:space-between; gap:12px; color:#929292; font-size:11px; line-height:1.6; }
   .meta span { text-transform:uppercase; letter-spacing:.075em; }
   time { flex-shrink:0; text-align:right; }
-  a:is(:hover, :focus-visible) h2 { color:#007bff; }
+  a:is(:hover, :focus-visible) h2 { color:#4260E6; }
   a:is(:hover, :focus-visible) .cover :global(img) { transform:scale(1.03); }
-  a:focus-visible { outline:2px solid #007bff; outline-offset:6px; }
+  a:focus-visible { outline:2px solid #4260E6; outline-offset:6px; }
   @media (prefers-reduced-motion:reduce) { h2, .cover :global(img) { transition:none; } a:is(:hover, :focus-visible) .cover :global(img) { transform:none; } }
 </style>

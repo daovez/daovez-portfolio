@@ -1,7 +1,7 @@
 ﻿---
 import Layout from '../layouts/Layout.astro';
 import { Image } from 'astro:assets';
-import lettering from '../assets/blog-lettering.png';
+import lettering from '../assets/blog-pixel-lettering.png';
 import { getNotes, toArticleSummary } from '../lib/notes';
 import { blogCategories, resolveCategory } from '../lib/blog-archive';
 const notes = await getNotes();
@@ -11,7 +11,7 @@ const articleSummaries = notes.map(toArticleSummary);
 <Layout title="Blog de software, Python e IA" description="Reflexiones, aprendizajes y novedades sobre programación, inteligencia artificial, automatización y tecnología." articles={articleSummaries}>
   <div class="blog-index">
     <header class="blog-heading">
-      <h1 aria-label="blog"><span class="blog-lettering"><Image src={lettering} width={1000} format="webp" alt="blog" loading="eager" decoding="async" /></span><span class="underscore" aria-hidden="true">_</span></h1>
+      <h1 aria-label="blog"><span class="blog-lettering"><Image src={lettering} width={1000} format="webp" alt="blog." loading="eager" decoding="async" /></span></h1>
       <p tabindex="0" role="region" aria-label="Descripción del blog">Reflexiones, aprendizajes y novedades sobre programación, inteligencia artificial, automatización y tecnología.</p>
     </header>
     <div class="archive-filters" role="group" aria-label="Filtrar publicaciones por categoría">
@@ -108,10 +108,9 @@ const articleSummaries = notes.map(toArticleSummary);
 <style>
   .blog-index { width:100%; padding:108px clamp(24px, 5vw, 80px) 64px; }
   .blog-heading { margin-bottom:24px; }
-  h1 { display:flex; align-items:center; gap:9px; margin:0 0 16px; height:94px; line-height:1; }
-  .blog-lettering { position:relative; display:block; overflow:hidden; width:145px; aspect-ratio:909 / 562; }
-  .blog-lettering img { position:absolute; width:220.132%; max-width:none; height:auto; left:-62.706%; top:-22.242%; }
-  .underscore { color:#007bff; font-size:48px; align-self:flex-end; padding-bottom:12px; }
+  h1 { display:flex; align-items:center; gap:9px; margin:0 0 16px; height:auto; line-height:1; }
+  .blog-lettering { position:relative; display:block; overflow:hidden; width:145px; aspect-ratio:1340 / 510; }
+  .blog-lettering img { position:absolute; width:162.09%; max-width:none; height:auto; left:-31.343%; top:-23.529%; }
   .blog-heading p { max-width:100%; margin:0; color:#999; font-size:15px; line-height:1.7; white-space:nowrap; overflow-x:auto; scrollbar-width:thin; }
   .archive-filters { position:sticky; z-index:20; top:82px; display:flex; gap:8px; overflow-x:auto; padding:14px 0; background:#000; scrollbar-width:thin; scrollbar-color:#333 #000; scroll-margin-top:82px; }
   .archive-filters button { flex-shrink:0; border:1px solid #303030; border-radius:7px; padding:7px 13px; min-height:36px; background:transparent; color:#aaa; font-size:12px; line-height:1.5; cursor:pointer; transition:color 250ms ease, border-color 250ms ease, background 250ms ease; }
@@ -127,7 +126,7 @@ const articleSummaries = notes.map(toArticleSummary);
   .archive-information p { margin:0; color:#888; }
   .complete-archive { display:flex; align-items:center; gap:6px; cursor:pointer; color:#999; }
   .complete-archive[hidden] { display:none; }
-  .complete-archive input { accent-color:#007bff; }
+  .complete-archive input { accent-color:#4260E6; }
   .article-list { list-style:none; margin:0; padding:0; border-top:1px solid #222; }
   .article-list li { border-bottom:1px solid #222; }
   .article-list li[hidden] { display:none; }
@@ -136,17 +135,16 @@ const articleSummaries = notes.map(toArticleSummary);
   .article-category { display:flex; align-items:center; gap:8px; }
   .category-dot { width:5px; height:5px; flex-shrink:0; border-radius:50%; }
   h2 { margin:0; color:#fff; font-size:17px; font-weight:400; line-height:1.5; letter-spacing:-.02em; overflow-wrap:anywhere; transition:color 250ms ease; }
-  .article-arrow { color:#007bff; font-size:20px; text-align:right; }
-  .article-row:is(:hover, :focus-visible) h2 { color:#007bff; }
-  .article-row:focus-visible { outline:2px solid #007bff; outline-offset:3px; }
+  .article-arrow { color:#4260E6; font-size:20px; text-align:right; }
+  .article-row:is(:hover, :focus-visible) h2 { color:#4260E6; }
+  .article-row:focus-visible { outline:2px solid #4260E6; outline-offset:3px; }
   .empty-state { padding:24px 0; margin:0; color:#888; font-size:14px; }
   .load-sentinel { height:1px; overflow-anchor:none; }
   @media(max-width:900px) { .article-row { grid-template-columns:92px 120px minmax(0,1fr) 18px; gap:12px; } h2 { font-size:16px; } }
   @media(max-width:767px) {
     .blog-index { padding:98px 20px 48px; }
-    h1 { height:78px; margin-bottom:12px; }
+    h1 { height:auto; margin-bottom:12px; }
     .blog-lettering { width:120px; }
-    .underscore { font-size:40px; padding-bottom:10px; }
     .blog-heading p { font-size:16px; white-space:normal; overflow-wrap:anywhere; }
     .archive-filters { top:72px; scroll-margin-top:72px; }
     .archive-filters button { min-height:44px; font-size:14px; }

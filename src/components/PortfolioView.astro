@@ -1,10 +1,8 @@
 ---
 import Social from './Social.astro';
 import portrait from '../assets/david-monochrome.png';
-import familyPortrait from '../assets/padre-e-hijo.png';
-import portfolioLettering from '../assets/portfolio-blanco-mate.png';
+import worksLettering from '../assets/works-lettering.png';
 import { Image } from 'astro:assets';
-import BrandAsterisk from './BrandAsterisk.astro';
 import { projects } from '../lib/projects';
 
 const featured = projects;
@@ -32,22 +30,10 @@ const featured = projects;
     <div class="intro-content">
       <h2 class="intro-heading">Hola, soy <strong>David López</strong>.</h2>
       <p class="intro-alias">También conocido en redes como <strong>daovez</strong>.</p>
-      <p>Escribo código. Automatizo procesos. Construyo soluciones con inteligencia artificial.</p>
-
-      <button class="about-toggle iridescent-control" type="button" aria-expanded="false" aria-controls="about-details">
-        Saber más +
-      </button>
-      <div id="about-details" class="about-disclosure" aria-hidden="true" inert>
-        <div class="about-disclosure-inner">
-          <div class="about-bio">
-            <p>Construyo puentes entre tecnología, inteligencia artificial y eficiencia empresarial. Desde <a href="https://daovezstudio.com" target="_blank" rel="noopener">daovez studio ↗</a>, diseño arquitecturas de automatización y entornos web de alto rendimiento para que los negocios operen de forma autónoma, segura y escalable. Priorizo la funcionalidad real y el retorno de inversión por encima del ruido tecnológico.</p>
-            <p>Compagino esta práctica con mi formación en <strong>Ingeniería de la Inteligencia Artificial en la UNED</strong>, la divulgación en mi plataforma educativa de automatización <a href="https://daovez.com" target="_blank" rel="noopener">daovez.com ↗</a> y mi labor como autor bajo el sello <strong class="brand-name">ediciones daovez</strong>, donde escribo libros sobre <strong>automatización e Inteligencia Artificial</strong> concebidos como una hoja de ruta clara desde la estrategia hasta la implementación técnica.</p>
-            <div class="about-family">
-              <Image class="family-portrait" src={familyPortrait} width={240} widths={[120, 240]} sizes="(max-width: 600px) 80px, 120px" format="webp" alt="David junto a su hijo Santi" loading="lazy" decoding="async" />
-              <p>Fuera del código, los servidores y el diseño, mi proyecto más importante y mi mayor motor diario es ser el <strong>papi de Santi</strong>.</p>
-            </div>
-          </div>
-        </div>
+      <div class="intro-description">
+        <p>Desarrollo software, automatizo procesos e integro inteligencia artificial para resolver problemas reales. Desde <a href="https://daovezstudio.com/" target="_blank" rel="noopener">daovez studio</a>, construyo soluciones tecnológicas orientadas a la eficiencia empresarial, la seguridad y el rendimiento.</p>
+        <p>Compagino mis proyectos con mi formación en Ingeniería de la Inteligencia Artificial en la UNED, la divulgación tecnológica en <a href="https://daovez.com/" target="_blank" rel="noopener">daovez.com</a> y la escritura de libros sobre programación, automatización e inteligencia artificial bajo el sello <strong class="brand-name">ediciones daovez</strong>.</p>
+        <p>Apasionado por la tecnología, el aprendizaje continuo y la innovación. Pero, por encima de todo, orgulloso de ser el papi de Santi, mi proyecto más importante.</p>
       </div>
     </div>
 
@@ -65,14 +51,13 @@ const featured = projects;
     </div>
   </section>
 
-  <aside class="latest-work" aria-labelledby="selected-projects">
-    <div class="portfolio-lettering"><Image src={portfolioLettering} width={840} format="webp" alt="Portfolio" decoding="async" /></div>
-    <h2 id="selected-projects" class="works-title">Proyectos seleccionados</h2>
-    <ol id="all-projects" class="featured-projects">
+  <aside class="latest-work" aria-labelledby="works-heading">
+    <h2 id="works-heading" class="works-lettering"><Image src={worksLettering} width={840} format="webp" alt="works." decoding="async" /></h2>
+    <ol id="all-projects" class="featured-projects" tabindex="0" aria-label="Proyectos del portfolio">
       {featured.map((project, index) => (
-        <li id={`project-${project.slug}`} hidden={index >= 3} data-project-extra={index >= 3 ? '' : undefined}>
+        <li id={`project-${project.slug}`}>
           <div class="featured-project">
-            <span class="project-asterisk" aria-hidden="true"><BrandAsterisk /></span>
+            <span class="project-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
             {'href' in project && project.href ? (
               <a class="project-details" href={project.href} target="_blank" rel="noopener noreferrer">
                 <strong>{project.title}</strong>
@@ -89,45 +74,9 @@ const featured = projects;
         </li>
       ))}
     </ol>
-    <button class="projects-toggle iridescent-control" type="button" aria-expanded="false" aria-controls="all-projects">
-      Ver más +
-    </button>
   </aside>
 
 </section>
-
-<script>
-
-  document.addEventListener('astro:page-load', () => {
-    if (!document.querySelector('.home')) return;
-
-    const projectsToggle = document.querySelector<HTMLButtonElement>('.projects-toggle');
-    const extraProjects = document.querySelectorAll<HTMLElement>('[data-project-extra]');
-    projectsToggle?.addEventListener('click', () => {
-      const expanded = projectsToggle.getAttribute('aria-expanded') === 'true';
-      extraProjects.forEach(project => { project.hidden = expanded; });
-      projectsToggle.setAttribute('aria-expanded', String(!expanded));
-      projectsToggle.textContent = expanded ? 'Ver más +' : 'Ver menos −';
-    });
-    const aboutToggle = document.querySelector<HTMLButtonElement>('.about-toggle');
-    const aboutDetails = document.getElementById('about-details');
-
-    if (aboutToggle && aboutDetails) {
-      aboutToggle.addEventListener('click', () => {
-        const expanded = aboutToggle.getAttribute('aria-expanded') === 'true';
-        aboutToggle.setAttribute('aria-expanded', String(!expanded));
-        aboutToggle.textContent = expanded ? 'Saber más +' : 'Saber menos −';
-        aboutDetails.setAttribute('aria-hidden', String(expanded));
-        aboutDetails.inert = expanded;
-
-        if (expanded && aboutDetails.contains(document.activeElement)) {
-          aboutToggle.focus();
-        }
-      });
-    }
-
-  });
-</script>
 
 <style>
   .home {
@@ -156,13 +105,13 @@ const featured = projects;
     gap: clamp(12px, 2vw, 28px);
     container-type: inline-size;
     overflow: visible;
-    color: #007bff;
+    color: #4260E6;
   }
   .home-wordmark h1 {
     position: relative;
     z-index: 1;
     margin: 0;
-    color: #007bff;
+    color: #4260E6;
     font-family: Ubuntu, sans-serif;
     font-size: clamp(1.7rem, 11cqw, 9.5rem);
     font-weight: 500;
@@ -209,54 +158,22 @@ const featured = projects;
     line-height: 1.55;
   }
 
-  .about-toggle, .projects-toggle { border-radius:7px; }
-  .about-toggle {
-    display: inline-block;
-    margin: 8px 0 0;
-    padding: 8px 12px;
-    border: 0;
-    background: transparent;
-    color: var(--text);
-    font-size: 13px;
-    line-height: 1.5;
-    cursor: pointer;
-    transition: color 180ms ease;
-  }
-
-  .about-disclosure {
-    display: grid;
-    grid-template-rows: 0fr;
-    opacity: 0;
-    transition: grid-template-rows 300ms ease, opacity 200ms ease;
-  }
-  .about-disclosure[aria-hidden="false"] {
-    grid-template-rows: 1fr;
-    opacity: 1;
-  }
-  .about-disclosure-inner { min-height: 0; overflow: hidden; }
-  .about-bio { padding-top: 16px; }
-  .about-bio p {
+  .intro-description p {
     margin: 0;
     color: var(--muted);
     font-size: 15px;
     line-height: 1.55;
     overflow-wrap: anywhere;
   }
-  .about-bio p + p { margin-top: 12px; }
-  .about-bio strong { color: var(--text); font-weight: 500; }
-  .about-bio a, .about-bio .brand-name { color: #007bff; }
-  .about-bio a {
+  .intro-description p + p { margin-top: 12px; }
+  .intro-description strong { color: var(--text); font-weight: 500; }
+  .intro-description a, .intro-description .brand-name { color: #4260E6; }
+  .intro-description a {
     text-decoration: underline;
-    text-decoration-color: rgb(0 123 255 / 45%);
+    text-decoration-color: rgb(66 96 230 / 45%);
     text-underline-offset: 4px;
   }
-  .about-bio a:hover, .about-bio a:focus-visible { text-decoration-color: #007bff; }
-  .about-family { margin-top: 12px; display: flow-root; }
-  .family-portrait { float: right; width: 120px; height: auto; margin: 0 0 8px 16px; }
-  @media (max-width: 600px) {
-    .family-portrait { width: 80px; margin-left: 12px; }
-  }
-
+  .intro-description a:hover, .intro-description a:focus-visible { text-decoration-color: #4260E6; }
   .hero-actions {
     display: flex;
     flex-wrap: wrap;
@@ -315,18 +232,10 @@ const featured = projects;
   }
   .cv-button svg { flex-shrink: 0; }
 
-  .latest-work { grid-area: projects; align-self: start; }
-  .projects-toggle { display: inline-block; margin-top: 8px; padding: 8px 12px; border: 0; background: transparent; color: var(--text); font-size: 13px; line-height: 1.5; cursor: pointer; }
+  .latest-work { grid-area: projects; align-self: start; container-type: inline-size; }
 
-  .portfolio-lettering { position: relative; overflow: hidden; width: clamp(160px, 17vw, 220px); aspect-ratio: 3300 / 871; max-width: 100%; margin: 3px 0 12px; }
-  .portfolio-lettering img { position: absolute; width: 127.273%; max-width: none; height: auto; left: -13.636%; top: -44.776%; }
-  .works-title {
-    margin: 0 0 8px;
-    color: var(--text);
-    font-size: 18px;
-    font-weight: 500;
-    line-height: 1.35;
-  }
+  .works-lettering { position: relative; overflow: hidden; width: clamp(112px, 33cqw, 160px); aspect-ratio: 1820 / 470; max-width: 100%; margin: 0 0 20px; }
+  .works-lettering img { position: absolute; width: 119.341%; max-width: none; height: auto; left: -9.341%; top: -27.66%; }
   .featured-projects {
     display: flex;
     flex-direction: column;
@@ -342,16 +251,14 @@ const featured = projects;
     gap: 10px;
     padding: 10px 0;
   }
-  .project-asterisk {
-    display: flex;
-    flex: 0 0 16px;
-    align-items: center;
-    justify-content: center;
-    width: 16px;
-    height: 1.4em;
-    color: #007bff;
+  .project-number {
+    flex: 0 0 auto;
+    min-width: 2ch;
+    color: #4260E6;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    line-height: calc(15px * 1.4);
   }
-  .project-asterisk :global(svg) { display: block; width: 15px; height: 15px; }
   .project-details {
     display: grid;
     flex: 1;
@@ -367,6 +274,7 @@ const featured = projects;
     font-size: 15px;
     font-weight: 500;
     line-height: 1.4;
+    overflow-wrap: anywhere;
   }
   .project-details small {
     grid-column: 1;
@@ -383,7 +291,7 @@ const featured = projects;
     color: var(--muted);
     font-size: 14px;
   }
-  .project-details:hover strong, .project-details:focus-visible strong { color: #007bff; }
+  .project-details:hover strong, .project-details:focus-visible strong { color: #4260E6; }
 
   .hero-social { margin-top: 8px; }
   .hero-social :global(.social) { flex-direction: row; justify-content: center; gap: 8px; }
@@ -391,24 +299,88 @@ const featured = projects;
   .hero-social :global(.social svg) { width: 28px; height: 28px; }
 
   @media (min-width: 900px) {
-    .home { grid-template-columns:minmax(0,43fr) minmax(0,57fr); grid-template-areas:"wordmark wordmark" "intro projects"; row-gap:clamp(32px,4vw,48px); column-gap:clamp(32px,5vw,72px); padding-top:clamp(112px,9vw,144px); }
-    .hero-copy { padding-right:clamp(8px,1.5vw,24px); }
-    .latest-work { padding-left:clamp(24px,3vw,48px); border-left:1px solid var(--line); }
-    .home-wordmark h1 { font-size:clamp(3rem,15cqw,14rem); }
+    .home {
+      --studio-portrait-width: clamp(112px, min(19.4vw, 30svh), 280px);
+      grid-template-columns: minmax(0,55fr) minmax(0,45fr);
+      grid-template-rows: auto auto;
+      grid-template-areas: "wordmark wordmark" "intro projects";
+      row-gap: clamp(20px,2.5svh,32px);
+      column-gap: clamp(32px,5vw,72px);
+      padding-top: clamp(80px,10svh,112px);
+      padding-bottom: clamp(16px,3svh,32px);
+    }
+    .hero-copy {
+      align-self: stretch;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      padding-right: clamp(8px,1.5vw,24px);
+    }
+    .intro-content { display:flex; flex-direction:column; flex-shrink:0; }
+    .intro-heading, .intro-alias, .hero-actions { flex-shrink:0; }
+    .intro-description { flex-shrink:0; }
+    .home-wordmark { grid-template-columns:inherit; column-gap:inherit; }
+    .latest-work {
+      align-self: stretch;
+      min-height: 0;
+      contain: size;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      align-content: start;
+      margin-top: 0;
+      padding-left: clamp(24px,3vw,48px);
+      border-left: 1px solid var(--line);
+    }
+    .featured-projects {
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior-y: contain;
+      scrollbar-width: thin;
+      scrollbar-color: var(--line) transparent;
+      scrollbar-gutter: stable;
+      padding-right: 10px;
+    }
+    .featured-projects li { flex-shrink: 0; }
+    .featured-project { padding-block:clamp(12px,1.5svh,18px); }
+    .home-wordmark h1 { font-size:clamp(3rem,min(16cqw,22svh),15rem); }
+  }
+  @media (min-width:900px) and (max-height:850px) {
+    .home { --studio-portrait-width:128px; padding-top:80px; padding-bottom:16px; row-gap:20px; }
+    .home-wordmark h1 { font-size:clamp(64px,min(15cqw,20svh),180px); }
+  }
+  @media (min-width:900px) and (max-height:650px) {
+    .home {
+      --studio-gutter:24px;
+      --studio-portrait-width:112px;
+      grid-template-columns:minmax(0,70fr) minmax(0,30fr);
+      column-gap:24px;
+      row-gap:12px;
+      padding-bottom:12px;
+    }
+    .hero-social { display:flex; justify-content:center; }
+    .hero-copy { padding-right:0; }
+    .intro-content > .intro-alias { margin-bottom:8px; }
+    .intro-description p + p { margin-top:10px; }
+    .hero-actions { margin-top:12px; }
+    .latest-work { margin-top:0; padding-left:20px; }
+    .featured-project { padding-block:10px; }
   }
   @media (min-width:768px) and (max-width:899px) {
     .home { --studio-gutter:32px; gap:32px; }
-    .home-wordmark h1 { font-size:clamp(3rem,11cqw,7rem); }
+    .home-wordmark h1 { font-size:clamp(3rem,12.5cqw,8rem); }
+  }
+  @media (min-width:1200px) and (min-height:700px) {
+    .project-details strong { font-size:16px; }
+    .project-details small { font-size:14px; }
   }
   @media (max-width:767px) {
     .home { --studio-gutter:20px; grid-template-columns:minmax(0,1fr); grid-template-areas:"name" "intro" "photo" "brands" "projects"; gap:24px; min-height:auto; padding:96px 20px 40px; }
     .home-wordmark, .hero-copy { display:contents; }
-    .home-wordmark h1 { grid-area:name; font-size:clamp(42px,10.5vw,78px); letter-spacing:-.075em; line-height:1.05; }
+    .home-wordmark h1 { grid-area:name; font-size:clamp(48px,11.8vw,88px); letter-spacing:-.075em; line-height:1.05; }
     .intro-content { grid-area:intro; min-width:0; }
     .intro-heading { font-size:clamp(22px,5vw,28px); margin-bottom:12px; }
-    .intro-content > p, .about-bio p { max-width:60ch; font-size:16px; line-height:1.7; }
+    .intro-content > p, .intro-description p { max-width:60ch; font-size:16px; line-height:1.7; }
     .intro-content > .intro-alias { margin-bottom:12px; }
-    .about-toggle, .projects-toggle { min-height:44px; font-size:15px; }
     .home-portrait { grid-area:photo; width:min(100%,320px); justify-self:center; }
     .hero-social { margin-top:12px; }
     .hero-social :global(.social) { gap:12px; }
@@ -417,15 +389,59 @@ const featured = projects;
     .hero-actions { grid-area:brands; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:0; }
     .hero-actions .hero-secondary, .hero-actions .studio-button { width:100%; min-width:0; height:auto; min-height:48px; padding:12px 6px; }
     .hero-actions .cv-button { width:44px; height:44px; min-width:44px; min-height:44px; font-size:11px; }
-    .latest-work { margin-top:8px; width:100%; }
-    .portfolio-lettering { width:clamp(180px,55vw,260px); margin:0 0 16px; }
-    .works-title { font-size:22px; margin-bottom:12px; }
+    .latest-work { margin-top:0; width:100%; }
+    .works-lettering { width:clamp(128px,44cqw,160px); margin:0 0 16px; }
     .featured-project { gap:12px; padding-block:18px; }
     .project-details strong { font-size:17px; line-height:1.5; overflow-wrap:anywhere; }
     .project-details small { font-size:15px; line-height:1.6; overflow-wrap:anywhere; }
     .project-arrow { font-size:18px; }
+    /* Centrado móvil: solo alineación, sin tocar tamaños */
+    .home { justify-items:center; }
+    .home > *, .home-wordmark > *, .hero-copy > * { justify-self:center; }
+    .home-wordmark h1 { text-align:center; }
+    .intro-content { width:100%; max-width:60ch; text-align:center; }
+    .intro-content > p, .intro-description p { margin-inline:auto; }
+    .hero-social :global(.social) { justify-content:center; }
+    .hero-actions { width:100%; max-width:60ch; }
+    .hero-actions .cv-button { grid-column:1 / -1; justify-self:center; }
+    .latest-work { max-width:60ch; }
+    .works-lettering { margin-inline:auto; }
   }
+  @property --fade-top { syntax: '<length>'; inherits: false; initial-value: 0px; }
+  @property --fade-bottom { syntax: '<length>'; inherits: false; initial-value: 0px; }
+  @keyframes list-edge-fade {
+    0% { --fade-top: 0px; --fade-bottom: 48px; }
+    8% { --fade-top: 48px; }
+    92% { --fade-bottom: 48px; }
+    100% { --fade-top: 48px; --fade-bottom: 0px; }
+  }
+  @keyframes project-reveal {
+    from { opacity: 0; transform: translateY(14px) scale(.98); filter: blur(3px); }
+    to { opacity: 1; transform: none; filter: none; }
+  }
+  .featured-projects { scroll-behavior: smooth; }
+  @supports (animation-timeline: scroll()) {
+    .featured-projects {
+      mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent);
+      animation-name: list-edge-fade;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(self);
+    }
+    .featured-projects li {
+      animation-name: project-reveal;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .about-toggle, .about-disclosure, .hero-actions a, .hero-actions .cv-button { transition: none; }
+    .featured-projects { scroll-behavior: auto; }
+    .featured-projects li { animation: none; }
+    .hero-actions a, .hero-actions .cv-button { transition: none; }
   }
 </style>

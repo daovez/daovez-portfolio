@@ -1,5 +1,5 @@
 export const blogCategories = [
-  { label: 'IA', color: '#007bff' },
+  { label: 'IA', color: '#4260E6' },
   { label: 'Automatización', color: '#42966a' },
   { label: 'Programación', color: '#8273cb' },
   { label: 'Desarrollo web', color: '#479fac' },

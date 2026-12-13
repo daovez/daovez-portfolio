@@ -7,7 +7,7 @@ const stage = process.argv[2] ?? 'final';
 const browser = await chromium.launch();
 const context = await browser.newContext();
 const page = await context.newPage();
-const sizes = [[320,568],[360,800],[375,667],[390,844],[412,915],[430,932],[767,900],[768,1024],[820,1180],[899,900],[900,900],[1024,768],[1280,800],[1440,900],[1920,1080],[2560,1440],[3840,2160],[568,320],[844,390],[1024,1366]];
+const sizes = [[320,568],[360,800],[375,667],[390,844],[412,915],[430,932],[767,900],[768,1024],[820,1180],[899,900],[900,600],[900,900],[1024,600],[1024,768],[1280,720],[1280,800],[1366,768],[1440,900],[1920,1080],[2560,1440],[3840,2160],[568,320],[844,390],[1024,1366]];
 const failures = [], accessibility = [], errors = [];
 page.on('pageerror', error => errors.push(error.message));
 page.on('console', message => {
@@ -34,13 +34,14 @@ try {
           ? Math.abs((photo.left + photo.right) / 2 - (photoArea.left + photoArea.right) / 2) < 1
           : photo.left > photoArea.left + photoArea.width / 2);
         return {overflow:document.documentElement.scrollWidth>window.innerWidth+1,
+          desktopPageScroll:!!document.querySelector('.home') && window.innerWidth >= 900 && document.documentElement.scrollHeight > window.innerHeight+1,
           overlaps:overlaps(rect('.hero-social'),intro) || overlaps(intro,projects) || overlaps(rect('#site-navigation'),rect('.site-brand')) || (heading && overlaps(textRange.getBoundingClientRect(),photo)),
           mobileOrder, photoCentered,
           active:document.querySelector('#site-navigation [aria-current="page"]')?.textContent.trim(),
           brokenImages:[...document.images].filter(image=>image.complete&&!image.naturalWidth).map(image=>image.src),
         };
       });
-      if(state.overflow||state.overlaps||!state.mobileOrder||!state.photoCentered||state.brokenImages.length) failures.push({route,width,height,...state});
+      if(state.overflow||state.desktopPageScroll||state.overlaps||!state.mobileOrder||!state.photoCentered||state.brokenImages.length) failures.push({route,width,height,...state});
       if([390,1440,3840].includes(width)) await page.screenshot({path:`.audit/${stage}-${route.replaceAll('/','')||'home'}-${width}.png`,fullPage:true});
     }
     for(const width of [390,1440]) {
@@ -55,9 +56,8 @@ try {
     await expect(page.getByRole('link',{name:'Saltar al contenido'})).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(page.locator('#contenido')).toBeFocused();
-    await page.getByRole('button',{name:'Saber más +'}).click();
-    await expect(page.getByRole('button',{name:'Saber menos −'})).toHaveAttribute('aria-expanded','true');
-    await page.getByRole('button',{name:'Ver más +'}).click();
+    await expect(page.locator('#all-projects > li:visible')).toHaveCount(3);
+    await page.locator('.projects-toggle').click();
     await expect(page.locator('#all-projects > li:visible')).toHaveCount(10);
     const navigationBefore = await page.locator('#site-navigation').boundingBox();
     await page.getByRole('link',{name:'Blog',exact:true}).click();
@@ -67,9 +67,7 @@ try {
     await page.getByRole('button',{name:'IA',exact:true}).click();
     await expect(page.getByRole('button',{name:'IA',exact:true})).toHaveAttribute('aria-pressed','true');
     await page.getByRole('link',{name:'Inicio',exact:true}).click();
-    await page.getByRole('button',{name:'Saber más +'}).click();
-    await expect(page.getByRole('button',{name:'Saber menos −'})).toHaveAttribute('aria-expanded','true');
-    for (const selector of ['.about-toggle','.projects-toggle','.hero-secondary','.studio-button']) {
+    for (const selector of ['.projects-toggle','.hero-secondary','.studio-button']) {
       const control = page.locator(selector);
       const before = await control.boundingBox();
       await control.hover();

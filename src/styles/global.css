@@ -1,7 +1,7 @@
 :root {
   color-scheme:dark;
   --bg:#000000; --panel:#000000; --text:#F3F5FF; --muted:#A7ADB4;
-  --accent:#007bff; --on-accent:var(--text); --line:rgb(243 245 255 / 18%);
+  --accent:#4260E6; --on-accent:var(--text); --line:rgb(243 245 255 / 18%);
   font-family:Ubuntu,sans-serif; font-synthesis:none;
   color:var(--text); background:var(--bg);
   --navigation-top:max(24px,env(safe-area-inset-top));
@@ -30,7 +30,7 @@ p { color:var(--muted); }
 .skip-link { position:fixed; top:-100px; left:20px; padding:10px; z-index:101; background:var(--bg); color:var(--text); }
 .skip-link:focus { top:10px; }
 /* The blog shares the black, blue and neutral palette without changing the Home. */
-.blog-theme { color-scheme:dark; --bg:#000000; --panel:#101014; --text:#ffffff; --muted:#a0a0a0; --accent:#007bff; --line:rgb(243 245 255 / 18%); background:var(--bg); }
+.blog-theme { color-scheme:dark; --bg:#000000; --panel:#101014; --text:#ffffff; --muted:#a0a0a0; --accent:#4260E6; --line:rgb(243 245 255 / 18%); background:var(--bg); }
 .blog-theme body { display:block; min-height:100svh; padding:0; background:#000000; }
 .blog-theme .site { position:relative; z-index:1; width:min(100%, 1480px); min-height:100svh; margin-inline:auto; padding:0; background:#000000; }
 .blog-theme main { padding-bottom:0; }
