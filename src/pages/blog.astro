@@ -15,8 +15,8 @@ const articleSummaries = notes.map(toArticleSummary);
       <p tabindex="0" role="region" aria-label="Descripción del blog">Reflexiones, aprendizajes y novedades sobre programación, inteligencia artificial, automatización y tecnología.</p>
     </header>
     <div class="archive-filters" role="group" aria-label="Filtrar publicaciones por categoría">
-      <button type="button" data-category="*" aria-pressed="true" aria-controls="publicaciones">Todos</button>
-      {blogCategories.map(category => <button type="button" data-category={category.label} aria-pressed="false" aria-controls="publicaciones">{category.label}</button>)}
+      <button class="iridescent-control" type="button" data-category="*" aria-pressed="true" aria-controls="publicaciones">Todos</button>
+      {blogCategories.map(category => <button class="iridescent-control" type="button" data-category={category.label} aria-pressed="false" aria-controls="publicaciones">{category.label}</button>)}
     </div>
     <div class="archive-information">
       <p id="archive-status" role="status" aria-live="polite" aria-atomic="true">{notes.length} publicaciones</p>
@@ -114,9 +114,15 @@ const articleSummaries = notes.map(toArticleSummary);
   .underscore { color:#007bff; font-size:48px; align-self:flex-end; padding-bottom:12px; }
   .blog-heading p { max-width:100%; margin:0; color:#999; font-size:15px; line-height:1.7; white-space:nowrap; overflow-x:auto; scrollbar-width:thin; }
   .archive-filters { position:sticky; z-index:20; top:82px; display:flex; gap:8px; overflow-x:auto; padding:14px 0; background:#000; scrollbar-width:thin; scrollbar-color:#333 #000; scroll-margin-top:82px; }
-  .archive-filters button { flex-shrink:0; border:1px solid #303030; border-radius:999px; padding:7px 13px; min-height:36px; background:transparent; color:#aaa; font-size:12px; line-height:1.5; cursor:pointer; transition:color 250ms ease, border-color 250ms ease, background 250ms ease; }
-  .archive-filters button:hover { color:#fff; border-color:#777; }
-  .archive-filters button[aria-pressed="true"] { background:#fff; border-color:#fff; color:#000; }
+  .archive-filters button { flex-shrink:0; border:1px solid #303030; border-radius:7px; padding:7px 13px; min-height:36px; background:transparent; color:#aaa; font-size:12px; line-height:1.5; cursor:pointer; transition:color 250ms ease, border-color 250ms ease, background 250ms ease; }
+  .archive-filters button:is(:hover, :focus-visible) { color:#fff; border-color:transparent; background:rgb(255 255 255 / 5%); }
+  .archive-filters button[aria-pressed="true"] {
+    background:linear-gradient(140deg, rgb(255 255 255 / 9%), rgb(255 255 255 / 2%));
+    border-color:transparent;
+    color:#fff;
+    box-shadow:inset 0 1px 3px rgb(255 255 255 / 25%), 0 0 12px rgb(93 157 255 / 25%), 0 0 5px rgb(255 192 137 / 18%);
+  }
+  .archive-filters button[aria-pressed="true"]::before { opacity:1; animation:nav-colors 1200ms ease-in-out; }
   .archive-information { display:flex; justify-content:space-between; align-items:center; gap:16px; padding:8px 0 14px; color:#777; font-size:11px; }
   .archive-information p { margin:0; color:#888; }
   .complete-archive { display:flex; align-items:center; gap:6px; cursor:pointer; color:#999; }
