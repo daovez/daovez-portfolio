@@ -136,14 +136,17 @@ const articleSummaries = notes.map(toArticleSummary);
   .empty-state { padding:24px 0; margin:0; color:#888; font-size:14px; }
   .load-sentinel { height:1px; overflow-anchor:none; }
   @media(max-width:900px) { .article-row { grid-template-columns:92px 120px minmax(0,1fr) 18px; gap:12px; } h2 { font-size:16px; } }
-  @media(max-width:600px) {
+  @media(max-width:767px) {
     .blog-index { padding:98px 20px 48px; }
     h1 { height:78px; margin-bottom:12px; }
     .blog-lettering { width:120px; }
     .underscore { font-size:40px; padding-bottom:10px; }
-    .blog-heading p { font-size:14px; }
+    .blog-heading p { font-size:16px; white-space:normal; overflow-wrap:anywhere; }
     .archive-filters { top:72px; scroll-margin-top:72px; }
-    .archive-filters button { min-height:40px; }
+    .archive-filters button { min-height:44px; font-size:14px; }
+    .archive-information { flex-wrap:wrap; font-size:13px; }
+    time, .article-category { font-size:13px; }
+    h2 { font-size:18px; }
     .article-row { grid-template-columns:auto minmax(0,1fr) 18px; gap:5px 16px; padding:15px 0; }
     .article-row time { grid-column:1; grid-row:2; }
     .article-category { grid-column:2; grid-row:2; }

@@ -5,15 +5,34 @@ interface Props {
 
 const { path } = Astro.props;
 ---
-<a class="site-brand" href="/" aria-label="DAOVEZ — Inicio">
+<a class="site-brand" href="/" aria-label="DAOVEZ — Inicio" transition:name="site-brand" transition:animate="none">
   <img src="/images/logo-daovez-nav.png" width="32" height="40" alt="DAOVEZ" decoding="async" />
 </a>
-<header id="site-navigation" class:list={['site-header', { 'home-navigation': path === '/' }]}>
+<header id="site-navigation" class:list={['site-header', { 'home-navigation': path === '/' }]} transition:name="site-navigation" transition:animate="none">
   <nav aria-label="Navegación principal">
-    <a href="/" aria-current={path === '/' ? 'page' : undefined}>Inicio</a>
-    <a href="/blog/" aria-current={path.startsWith('/blog') ? 'page' : undefined}>Blog</a>
+    <a class="iridescent-control" href="/" aria-current={path === '/' ? 'page' : undefined}>Inicio</a>
+    <a class="iridescent-control" href="/blog/" aria-current={path.startsWith('/blog') ? 'page' : undefined}>Blog</a>
   </nav>
 </header>
+
+<script>
+  const animateBorder = (link: HTMLAnchorElement) => {
+    link.classList.remove('is-animating');
+    // Restart the effect even when the current page is selected again.
+    void link.offsetWidth;
+    link.classList.add('is-animating');
+  };
+
+  document.addEventListener('click', (event) => {
+    const link = event.target instanceof Element
+      ? event.target.closest<HTMLAnchorElement>('#site-navigation a') : null;
+    if (link) animateBorder(link);
+  });
+  document.addEventListener('astro:page-load', () => {
+    const current = document.querySelector<HTMLAnchorElement>('#site-navigation a[aria-current="page"]');
+    if (current) animateBorder(current);
+  });
+</script>
 
 <style>
   .site-brand {
@@ -49,14 +68,19 @@ const { path } = Astro.props;
     gap: 4px;
     min-height: 36px;
     padding: 3px;
-    border: 1px solid rgb(243 245 255 / 16%);
+    border: 1px solid rgb(243 245 255 / 12%);
     border-radius: 10px;
-    background: rgb(8 8 13 / 88%);
+    background: linear-gradient(160deg, rgb(255 255 255 / 9%), transparent 48%), rgb(15 15 19 / 85%);
+    box-shadow: inset 0 1px 1px rgb(255 255 255 / 10%), inset 0 -2px 4px rgb(0 0 0 / 60%), 0 8px 30px rgb(0 0 0 / 35%), 0 0 0 3px rgb(255 255 255 / 3%);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
     color: #f3f5ff;
     font-size: 13px;
     text-transform: lowercase;
   }
   #site-navigation nav a {
+    position: relative;
+    isolation: isolate;
     display: block;
     min-height: 36px;
     padding: 8px 12px;
@@ -67,14 +91,23 @@ const { path } = Astro.props;
     white-space: nowrap;
     transition: color 180ms ease, background-color 180ms ease;
   }
-  #site-navigation nav a:hover, #site-navigation nav a:focus-visible { color: var(--accent); }
+
+  #site-navigation nav a:hover, #site-navigation nav a:focus-visible { color: #fff; background: rgb(255 255 255 / 5%); }
+  #site-navigation nav a:hover::before,
+  #site-navigation nav a:focus-visible::before,
+  #site-navigation nav a[aria-current="page"]::before { opacity: 1; }
+  #site-navigation nav a.is-animating::before {
+    opacity: 1;
+    animation: nav-colors 1200ms ease-in-out;
+  }
   #site-navigation nav a[aria-current="page"] {
-    background: #f3f5ff;
-    color: #08080d;
+    box-shadow: inset 0 1px 3px rgb(255 255 255 / 25%), 0 0 12px rgb(93 157 255 / 25%), 0 0 5px rgb(255 192 137 / 18%);
+    background: linear-gradient(140deg, rgb(255 255 255 / 9%), rgb(255 255 255 / 2%));
+    color: #fff;
     text-decoration: none;
   }
   #site-navigation nav a[aria-current="page"]:hover,
-  #site-navigation nav a[aria-current="page"]:focus-visible { color: #0057ff; }
+  #site-navigation nav a[aria-current="page"]:focus-visible { color: #fff; }
   @media (max-width: 600px) {
     #site-navigation { top: 24px; }
   }
