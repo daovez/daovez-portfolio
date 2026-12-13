@@ -1,24 +1,20 @@
 ---
 import { render } from 'astro:content';
+import BlogCard from '../../components/BlogCard.astro';
+import BlogCover from '../../components/BlogCover.astro';
 import Layout from '../../layouts/Layout.astro';
-import { getNotes, formatDate } from '../../lib/notes';
+import { getNotes, formatDate, toArticleSummary } from '../../lib/notes';
+import { getPublicImageMetadata } from '../../lib/images';
 
 export async function getStaticPaths() {
   return (await getNotes()).map(note => ({ params: { id: note.id }, props: { note } }));
 }
 
 const { note } = Astro.props;
+const coverMetadata = await getPublicImageMetadata(note.data.cover);
 const { Content, headings } = await render(note);
 const notes = await getNotes();
-const articleSummaries = notes.map(item => ({
-  id: item.id,
-  title: item.data.title,
-  date: item.data.date.toISOString(),
-  description: item.data.description,
-  category: item.data.category,
-  tags: item.data.tags,
-  cover: item.data.cover,
-}));
+const articleSummaries = notes.map(toArticleSummary);
 const relatedNotes = notes
   .filter(item => item.id !== note.id)
   .map(item => ({
@@ -46,13 +42,14 @@ xShare.searchParams.set('text', note.data.title);
   keywords={note.data.tags}
   ogImage={note.data.cover}
   ogImageAlt={note.data.coverAlt}
-  ogImageWidth={720}
-  ogImageHeight={450}
+  ogImageWidth={coverMetadata.width}
+  ogImageHeight={coverMetadata.height}
   articles={articleSummaries}
 >
   <div class="reading-progress" aria-hidden="true"><span data-reading-progress></span></div>
   <article class="note" data-reading-article>
     <header class="article-header">
+      <a class="back-link" href="/blog/">&larr; Volver al blog</a>
       <a class="article-category" href="/blog/">{note.data.category}</a>
       <h1>{note.data.title}</h1>
       <p class="article-description">{note.data.description}</p>
@@ -63,16 +60,14 @@ xShare.searchParams.set('text', note.data.title);
         <span aria-hidden="true">·</span>
         <span>{note.data.readTime} de lectura</span>
       </div>
-      <ul class="article-tags" aria-label="Etiquetas">
-        {note.data.tags.map(tag => <li><a href={`/blog/?tag=${encodeURIComponent(tag)}`}>{tag}</a></li>)}
-      </ul>
+
     </header>
 
     <figure class="article-cover">
-      <img src={note.data.cover} alt={note.data.coverAlt} width="720" height="450" fetchpriority="high" decoding="async" />
+      <BlogCover src={note.data.cover} alt={note.data.coverAlt} priority square={false} />
     </figure>
 
-    {contentsHeadings.length > 0 && (
+    {contentsHeadings.length >= 4 && (
       <aside class="article-contents" aria-labelledby="contents-title">
         <h2 id="contents-title">En este artículo</h2>
         <ul>
@@ -100,24 +95,20 @@ xShare.searchParams.set('text', note.data.title);
     {relatedNotes.length > 0 && (
       <section class="related-section" aria-labelledby="related-title">
         <h2 id="related-title">Artículos relacionados</h2>
-        <ul>
-          {relatedNotes.map(related => (
-            <li>
-              <a href={`/blog/${related.id}/`}>
-                <span>{related.data.category}</span>
-                <strong>{related.data.title}</strong>
-                <span aria-hidden="true">↗</span>
-              </a>
-            </li>
-          ))}
-        </ul>
+        <div class="related-grid">
+          {relatedNotes.map(related => <BlogCard note={related} />)}
+        </div>
       </section>
     )}
   </article>
 </Layout>
 
 <script>
+
+  document.addEventListener('astro:page-load', () => {
+
   const article = document.querySelector<HTMLElement>('[data-reading-article]');
+  if (!article) return;
   const progressBar = document.querySelector<HTMLElement>('[data-reading-progress]');
   const shareButton = document.querySelector<HTMLButtonElement>('[data-copy-link]');
   const shareStatus = document.querySelector<HTMLElement>('[data-share-status]');
@@ -153,13 +144,18 @@ xShare.searchParams.set('text', note.data.title);
   });
 
   document.querySelectorAll<HTMLElement>('.note-content pre').forEach(pre => {
+    pre.tabIndex = 0;
+    pre.setAttribute('role', 'region');
+    pre.setAttribute('aria-label', 'Bloque de código');
+    const codeText = pre.querySelector('code')?.textContent ?? '';
     const copyButton = document.createElement('button');
     copyButton.type = 'button';
     copyButton.className = 'copy-code';
+    copyButton.setAttribute('aria-live', 'polite');
     copyButton.textContent = 'Copiar código';
     copyButton.setAttribute('aria-label', 'Copiar bloque de código');
     copyButton.addEventListener('click', async () => {
-      const code = pre.querySelector('code')?.innerText ?? pre.innerText;
+      const code = codeText;
       try {
         await navigator.clipboard.writeText(code);
         copyButton.textContent = 'Copiado';
@@ -168,6 +164,10 @@ xShare.searchParams.set('text', note.data.title);
       }
     });
     pre.append(copyButton);
+  });
+
+  document.addEventListener('astro:before-swap', () => { window.removeEventListener('scroll', scheduleProgressUpdate); window.removeEventListener('resize', scheduleProgressUpdate); if (animationFrame) cancelAnimationFrame(animationFrame); }, { once:true });
+
   });
 </script>
 
@@ -179,11 +179,14 @@ xShare.searchParams.set('text', note.data.title);
     overflow-wrap: anywhere;
   }
   .article-header { margin-bottom: 30px; }
-  .article-category { color: #0057ff; font-size: 13px; }
+  .back-link { display:inline-block; margin-bottom:32px; color:var(--muted); font-size:13px; }
+  .back-link:hover { color:#007bff; }
+  .related-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:40px 16px; }
+  @media(max-width:600px) { .related-grid { grid-template-columns:minmax(0,1fr); } }
+  .article-category { color: #007bff; font-size: 13px; }
   .article-header h1 {
     margin: 12px 0 14px;
     color: var(--text);
-    font-family: Ubuntu, sans-serif;
     font-size: clamp(38px, 6vw, 64px);
     font-weight: 500;
     letter-spacing: -.055em;
@@ -192,16 +195,12 @@ xShare.searchParams.set('text', note.data.title);
   .article-description { max-width: 680px; margin: 0 0 16px; color: var(--muted); font-size: 18px; line-height: 1.55; }
   .article-byline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; color: var(--muted); font-size: 13px; }
   .article-byline > span:first-child { color: var(--text); }
-  .article-tags { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 0; margin: 12px 0 0; list-style: none; }
-  .article-tags a { color: var(--muted); font-size: 12px; }
-  .article-tags a:hover { color: #0057ff; }
   .article-cover { margin: 0 0 34px; }
   .article-cover img { display: block; width: 100%; height: auto; aspect-ratio: 1.6; object-fit: cover; }
   .article-contents { padding: 20px 0 16px; margin: 0 0 32px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
   .article-contents h2, .share-section h2, .related-section h2 {
     margin: 0 0 12px;
     color: var(--text);
-    font-family: Ubuntu, sans-serif;
     font-size: 18px;
     font-weight: 500;
     letter-spacing: -.02em;
@@ -209,9 +208,9 @@ xShare.searchParams.set('text', note.data.title);
   .article-contents ul { display: grid; gap: 7px; padding: 0; margin: 0; list-style: none; }
   .article-contents li { color: var(--muted); font-size: 14px; line-height: 1.45; }
   .article-contents li.contents-subheading { padding-left: 18px; font-size: 13px; }
-  .article-contents a:hover { color: #0057ff; }
+  .article-contents a:hover { color: #007bff; }
   .note-content { min-width: 0; color: var(--text); font-size: 17px; line-height: 1.8; }
-  .note-content :global(h2), .note-content :global(h3) { margin: 42px 0 14px; color: var(--text); font-family: Ubuntu, sans-serif; font-weight: 500; letter-spacing: -.035em; line-height: 1.25; scroll-margin-top: 100px; }
+  .note-content :global(h2), .note-content :global(h3) { margin: 42px 0 14px; color: var(--text); font-weight: 500; letter-spacing: -.035em; line-height: 1.25; scroll-margin-top: 100px; }
   .note-content :global(h2) { font-size: clamp(25px, 3.8vw, 34px); }
   .note-content :global(h3) { font-size: 22px; }
   .note-content :global(p), .note-content :global(li) { color: var(--muted); }
@@ -221,7 +220,7 @@ xShare.searchParams.set('text', note.data.title);
   .note-content :global(ul), .note-content :global(ol) { padding-left: 24px; }
   .note-content :global(table) { display: block; max-width: 100%; overflow-x: auto; }
   .note-content :global(blockquote) { margin: 24px 0; color: var(--muted); }
-  .copy-code {
+  :global(.note-content .copy-code) {
     position: absolute;
     top: 10px;
     right: 10px;
@@ -233,20 +232,14 @@ xShare.searchParams.set('text', note.data.title);
     font-size: 11px;
     cursor: pointer;
   }
-  .copy-code:hover { color: var(--text); }
+  :global(.note-content .copy-code:hover) { color: var(--text); }
   .share-section { padding-top: 32px; margin-top: 46px; border-top: 1px solid var(--line); }
   .share-links { display: flex; flex-wrap: wrap; gap: 8px 20px; }
   .share-links a, .share-links button { padding: 4px 0; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; }
-  .share-links a:hover, .share-links button:hover { color: #0057ff; }
+  .share-links a:hover, .share-links button:hover { color: #007bff; }
   .related-section { padding-top: 32px; margin-top: 38px; border-top: 1px solid var(--line); }
-  .related-section ul { padding: 0; margin: 0; list-style: none; }
-  .related-section li { border-top: 1px solid var(--line); }
-  .related-section li > a { display: grid; grid-template-columns: minmax(100px, 25%) minmax(0, 1fr) auto; align-items: baseline; gap: 14px; padding: 14px 0; }
-  .related-section li span:first-child { color: var(--muted); font-size: 12px; }
-  .related-section li strong { font-size: 15px; font-weight: 500; }
-  .related-section li > a:hover { color: #0057ff; }
   .reading-progress { position: fixed; z-index: 101; inset: 0 0 auto; height: 2px; pointer-events: none; }
-  .reading-progress span { display: block; width: 100%; height: 100%; background: #0057ff; transform: scaleX(0); transform-origin: left center; }
+  .reading-progress span { display: block; width: 100%; height: 100%; background: #007bff; transform: scaleX(0); transform-origin: left center; }
   .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 
   @media (max-width: 600px) {
@@ -256,10 +249,6 @@ xShare.searchParams.set('text', note.data.title);
     .article-cover { margin-bottom: 26px; }
     .note-content { font-size: 16px; line-height: 1.75; }
     .note-content :global(pre) { font-size: 13px; }
-    .related-section li > a { grid-template-columns: 1fr auto; gap: 6px 12px; }
-    .related-section li span:first-child { grid-column: 1; }
-    .related-section li strong { grid-column: 1; }
-    .related-section li > a > span:last-child { grid-column: 2; grid-row: 1 / span 2; }
   }
   @media (prefers-reduced-motion: reduce) { .reading-progress span { transition: none; } }
 </style>

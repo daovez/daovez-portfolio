@@ -27,7 +27,7 @@ interface SeoOptions {
 export const personalProfiles = [
   'https://github.com/daovez',
   'https://www.linkedin.com/in/daovez/',
-  'https://www.youtube.com/@daovez',
+  'https://www.instagram.com/daovez/',
 ];
 
 export function createSeoGraph(options: SeoOptions) {
@@ -105,6 +105,7 @@ export function createSeoGraph(options: SeoOptions) {
     const crumbs = [{ name: 'Inicio', url: site.href }];
     if (path.startsWith('/blog/')) crumbs.push({ name: 'Blog', url: absolute('/blog/') });
     if (isArticle) crumbs.push({ name: title, url });
+    if (!isArticle && !path.startsWith('/blog/')) crumbs.push({ name: title, url });
     graph.push({
       '@type': 'BreadcrumbList', '@id': breadcrumbId,
       itemListElement: crumbs.map((crumb, index) => ({

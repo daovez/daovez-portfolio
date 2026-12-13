@@ -1,0 +1,19 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+<Layout title="Página no encontrada" description="Esta página no existe. Vuelve al inicio o consulta el blog de David López." noindex>
+  <section class="not-found" aria-labelledby="error-title">
+    <p class="error-code">404_</p>
+    <h1 id="error-title">Página no encontrada.</h1>
+    <p>Puede que el enlace haya cambiado o que esta página ya no esté disponible.</p>
+    <div><a href="/">Volver al inicio &rarr;</a><a href="/blog/">Ir al blog &rarr;</a></div>
+  </section>
+</Layout>
+<style>
+  .not-found { padding:clamp(64px,12vh,144px) clamp(20px,5vw,80px) 64px; max-width:860px; }
+  .error-code { color:var(--accent); font-size:clamp(48px,12vw,96px); line-height:1; margin-bottom:24px; }
+  h1 { font-size:clamp(30px,5vw,52px); line-height:1.15; letter-spacing:-.04em; font-weight:500; }
+  p { line-height:1.7; }
+  .not-found div { display:flex; flex-wrap:wrap; gap:12px 28px; margin-top:24px; }
+  a { display:inline-block; padding:10px 0; color:var(--accent); }
+</style>

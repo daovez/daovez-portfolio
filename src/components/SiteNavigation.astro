@@ -5,6 +5,9 @@ interface Props {
 
 const { path } = Astro.props;
 ---
+<a class="site-brand" href="/" aria-label="DAOVEZ — Inicio">
+  <img src="/images/daovez-blue-final.png" width="32" height="41" alt="DAOVEZ" decoding="async" />
+</a>
 <header id="site-navigation" class:list={['site-header', { 'home-navigation': path === '/' }]}>
   <nav aria-label="Navegación principal">
     <a href="/" aria-current={path === '/' ? 'page' : undefined}>Inicio</a>
@@ -13,10 +16,27 @@ const { path } = Astro.props;
 </header>
 
 <style>
+  .site-brand {
+    position: fixed;
+    z-index: 101;
+    top: var(--navigation-top);
+    left: max(clamp(20px, 5vw, 80px), calc((100vw - 1480px) / 2 + 80px));
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+  }
+  .site-brand img { display: block; width: 32px; height: auto; }
+  .site-brand:focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; }
+  @media (max-width: 600px) {
+    .site-brand { left: 14px; }
+    .site-brand img { width: 26px; }
+  }
   #site-navigation {
     position: fixed;
     z-index: 100;
-    top: 30px;
+    top: var(--navigation-top);
     inset-inline: 0;
     width: max-content;
     max-width: calc(100% - 40px);
@@ -30,7 +50,7 @@ const { path } = Astro.props;
     min-height: 36px;
     padding: 3px;
     border: 1px solid rgb(243 245 255 / 16%);
-    border-radius: 999px;
+    border-radius: 10px;
     background: rgb(8 8 13 / 88%);
     color: #f3f5ff;
     font-size: 13px;
@@ -38,16 +58,16 @@ const { path } = Astro.props;
   }
   #site-navigation nav a {
     display: block;
-    min-height: 28px;
-    padding: 4px 12px;
-    border-radius: 999px;
+    min-height: 36px;
+    padding: 8px 12px;
+    border-radius: 7px;
     color: #f3f5ff;
     line-height: 20px;
     letter-spacing: .015em;
     white-space: nowrap;
     transition: color 180ms ease, background-color 180ms ease;
   }
-  #site-navigation nav a:hover, #site-navigation nav a:focus-visible { color: #0057ff; }
+  #site-navigation nav a:hover, #site-navigation nav a:focus-visible { color: var(--accent); }
   #site-navigation nav a[aria-current="page"] {
     background: #f3f5ff;
     color: #08080d;

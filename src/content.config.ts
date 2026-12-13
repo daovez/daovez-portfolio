@@ -1,4 +1,5 @@
-import { defineCollection, z } from 'astro:content';
+import { defineCollection } from 'astro:content';
+import { z } from 'astro/zod';
 import { glob } from 'astro/loaders';
 import { readdirSync } from 'node:fs';
 const markdownLoader = glob({ pattern: '**/*.md', base: './src/content/notes' });
@@ -22,8 +23,8 @@ const notes = defineCollection({
     tags: z.array(z.string().min(1)).default([]),
     readTime: z.string().min(1).default('5 min'),
     author: z.string().min(1).default('David López'),
-    cover: z.string().startsWith('/'),
-    coverAlt: z.string().min(1),
+    cover: z.string().startsWith('/').default('/images/og-daovez.jpg'),
+    coverAlt: z.string().min(1).default('DAOVEZ — Software y tecnología'),
     featured: z.boolean().default(false),
     draft: z.boolean().default(false),
   }),

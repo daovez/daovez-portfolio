@@ -11,7 +11,7 @@ function collect(directory) {
   for (const entry of readdirSync(directory, { withFileTypes: true })) {
     const path = join(directory, entry.name);
     if (entry.isDirectory()) collect(path);
-    else if (entry.name === 'index.html' && path !== fileURLToPath(aboutRedirectPath)) htmlFiles.push(path);
+    else if (['index.html','404.html'].includes(entry.name) && path !== fileURLToPath(aboutRedirectPath)) htmlFiles.push(path);
   }
 }
 collect(fileURLToPath(root));
@@ -63,13 +63,13 @@ for (const path of htmlFiles) {
   assert.equal(meta.get('og:description'), description);
   assert.equal(meta.get('twitter:description'), description);
   assert.equal(meta.get('twitter:card'), 'summary_large_image');
-  assert.equal(meta.get('robots')?.includes('noindex'), process.env.VERCEL_ENV === 'preview', `Unexpected indexability in ${path}`);
+  assert.equal(meta.get('robots')?.includes('noindex'), process.env.VERCEL_ENV === 'preview' || path.endsWith('404.html'), `Unexpected indexability in ${path}`);
   const canonicals = (head.match(/<link\b[^>]*>/g) ?? []).filter(tag => attribute(tag, 'rel') === 'canonical');
   assert.equal(canonicals.length, 1);
   const canonical = attribute(canonicals[0], 'href');
   assert.ok(canonical.startsWith('https://daovez.dev/') && canonical.endsWith('/'));
   assert.ok(!canonical.includes('?') && !canonicalUrls.has(canonical));
-  canonicalUrls.add(canonical);
+  if (!path.endsWith('404.html')) canonicalUrls.add(canonical);
   if (canonical === 'https://daovez.dev/') {
     assert.equal((html.match(/<header\b[^>]*id="site-navigation"/g) ?? []).length, 1, 'Home must render one site-navigation header');
     assert.equal((html.match(/<nav\b/g) ?? []).length, 1, 'Home must render one navbar');
@@ -77,9 +77,13 @@ for (const path of htmlFiles) {
   if (canonical === 'https://daovez.dev/blog/') {
     assert.equal((html.match(/<header\b[^>]*id="site-navigation"/g) ?? []).length, 1, 'Blog must render one site-navigation header');
     assert.equal((html.match(/<nav\b/g) ?? []).length, 1, 'Blog must render one navbar');
-    assert.match(html, /data-article-search/);
-    assert.match(html, /data-category-filter/);
-    assert.match(html, /data-tag-select/);
+    assert.match(html, /article-list/);
+    assert.match(html, /blog-lettering/);
+    assert.match(html, /data-show-all/);
+    const archive = html.match(/<ol\b[^>]*class="article-list"[^>]*>([\s\S]*?)<\/ol>/)?.[1];
+    assert.notEqual(archive, undefined, 'Missing crawlable article archive');
+    assert.ok(!archive.includes('<img'), 'Article archive must not contain cover images');
+    if (archive.includes('data-article')) assert.match(archive, /href="\/blog\//);
     assert.match(html, /class="blog-theme"/);
   }
   assert.equal(meta.get('og:url'), canonical);
@@ -93,7 +97,7 @@ for (const path of htmlFiles) {
   const person = nodes.find(node => node['@type'] === 'Person');
   assert.equal(person?.name, 'David López Velasco');
   assert.deepEqual(person.sameAs, [
-    'https://github.com/daovez', 'https://www.linkedin.com/in/daovez/', 'https://www.youtube.com/@daovez',
+    'https://github.com/daovez', 'https://www.linkedin.com/in/daovez/', 'https://www.instagram.com/daovez/',
   ]);
   assert.ok(nodes.some(node => node['@type'] === 'WebSite' && node.name === 'DAOVEZ'));
   if (canonical === 'https://daovez.dev/') {
@@ -115,7 +119,8 @@ for (const path of htmlFiles) {
     node.itemListElement.forEach((item, index) => assert.equal(item.position, index + 1));
     assert.equal(node.itemListElement.at(-1).item, canonical);
   }
-  for (const tag of html.match(/<img\b[^>]*>/g) ?? []) assert.ok(attribute(tag, 'alt'), `Image alt missing in ${path}`);
+  // An empty alt is valid for decorative images, including labelled logo links.
+  for (const tag of html.match(/<img\b[^>]*>/g) ?? []) assert.match(tag, /\salt(?:\s|=|>)/, `Image alt missing in ${path}`);
   for (const key of ['og:image', 'twitter:image']) {
     const url = new URL(meta.get(key));
     assert.equal(url.origin, 'https://daovez.dev');

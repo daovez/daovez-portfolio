@@ -1,9 +1,7 @@
 import type { APIRoute } from 'astro';
 import { getNotes } from '../lib/notes';
 
-const escapeXml = (value: string) => value.replace(/[<>&"']/g, character => ({
-  '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;',
-})[character]!);
+import { escapeXml } from '../lib/xml';
 
 export const GET: APIRoute = async ({ site }) => {
   const origin = site ?? new URL('https://daovez.dev');

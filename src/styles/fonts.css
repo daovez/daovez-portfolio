@@ -1,7 +1,12 @@
-@import "@fontsource-variable/inter";
-
-/* Ubuntu ? locally hosted under the Ubuntu Font Licence. */
-@font-face { font-family:'Ubuntu'; font-style:normal; font-weight:300; font-display:swap; src:url('../assets/fonts/Ubuntu-Light.ttf') format('truetype'); }
-@font-face { font-family:'Ubuntu'; font-style:normal; font-weight:400; font-display:swap; src:url('../assets/fonts/Ubuntu-Regular.ttf') format('truetype'); }
-@font-face { font-family:'Ubuntu'; font-style:normal; font-weight:500; font-display:swap; src:url('../assets/fonts/Ubuntu-Medium.ttf') format('truetype'); }
-@font-face { font-family:'Ubuntu'; font-style:normal; font-weight:700; font-display:swap; src:url('../assets/fonts/Ubuntu-Bold.ttf') format('truetype'); }
+﻿@font-face {
+  font-family:'Inter Variable'; font-style:normal; font-weight:100 900; font-display:swap;
+  src:url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family:Ubuntu; font-style:normal; font-weight:400; font-display:swap;
+  src:url('@fontsource/ubuntu/files/ubuntu-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family:Ubuntu; font-style:normal; font-weight:500; font-display:swap;
+  src:url('@fontsource/ubuntu/files/ubuntu-latin-500-normal.woff2') format('woff2');
+}
